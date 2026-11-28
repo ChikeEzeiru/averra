@@ -1,0 +1,22 @@
+{
+  "name": "@averra/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --minify",
+    "cf-typegen": "wrangler types",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@averra/db": "workspace:*",
+    "hono": "^4.10.0",
+    "drizzle-orm": "^0.45.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

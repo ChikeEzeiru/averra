@@ -1,0 +1,19 @@
+{
+  "name": "averra",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "db:generate": "pnpm --filter @averra/db generate",
+    "db:migrate": "pnpm --filter @averra/db migrate",
+    "db:studio": "pnpm --filter @averra/db studio"
+  },
+  "devDependencies": {
+    "turbo": "latest",
+    "typescript": "^5.9.0"
+  }
+}

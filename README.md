@@ -49,6 +49,18 @@ pnpm --filter @averra/web deploy
 
 Then set `NEXT_PUBLIC_API_URL` in `apps/web/wrangler.jsonc` and `CORS_ORIGINS` in `apps/api/wrangler.jsonc` to the real URLs.
 
+## UI (web)
+
+`apps/web` uses [Untitled UI React](https://www.untitledui.com/react) (components are copied into `src/components`) and `@untitledui/icons`.
+
+```bash
+cd apps/web && npx untitledui@latest add <component> -y
+```
+
+The CLI's final `npm install` step fails in this pnpm workspace; the files are still copied. Install any new packages it lists with `pnpm --filter @averra/web add <pkg>`.
+
+In server components, pass icons to Untitled UI components as elements (`iconLeading={<Plus data-icon />}`), not as components (`iconLeading={Plus}`).
+
 ## Notes
 
 - After editing a `wrangler.jsonc`, run `pnpm --filter <app> cf-typegen` to refresh binding types.

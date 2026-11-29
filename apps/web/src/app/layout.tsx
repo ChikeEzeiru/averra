@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Google_Sans_Flex } from "next/font/google";
+import { RouteProvider } from "@/providers/route-provider";
 import "./globals.css";
 
-// Untitled UI's theme reads --font-inter for body and display text
-const inter = Inter({
-  variable: "--font-inter",
+// Averra's type family (Figma: Typography/Application/*). Untitled UI's theme reads it via --font-body.
+const googleSansFlex = Google_Sans_Flex({
+  variable: "--font-google-sans-flex",
   subsets: ["latin"],
+  weight: "variable",
   display: "swap",
 });
 
@@ -16,8 +18,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${googleSansFlex.variable} h-full antialiased`}>
+      <body className="min-h-full">
+        <RouteProvider>{children}</RouteProvider>
+      </body>
     </html>
   );
 }

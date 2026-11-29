@@ -1,0 +1,97 @@
+/*
+ * Averra brand layer on top of Untitled UI's theme.css.
+ * Palette is copied verbatim from the Figma "Branding" page @theme block.
+ * Overriding the neutral / success / warning scales re-tints every Untitled UI
+ * semantic token (bg-secondary, text-primary, fg-quaternary, …) that references them.
+ */
+@theme {
+    --font-body: var(--font-google-sans-flex, "Google Sans Flex"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-display: var(--font-google-sans-flex, "Google Sans Flex"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+    --color-graphite-50: #f2f8f7;
+    --color-graphite-100: #e5f2ef;
+    --color-graphite-200: #cce4e0;
+    --color-graphite-300: #acd0ca;
+    --color-graphite-400: #89b5ae;
+    --color-graphite-500: #6a9a93;
+    --color-graphite-600: #507f78;
+    --color-graphite-700: #3c6760;
+    --color-graphite-800: #2d4f4a;
+    --color-graphite-900: #203b37;
+    --color-graphite-950: #122623;
+
+    --color-tangerine-50: #fff4ee;
+    --color-tangerine-100: #ffeadd;
+    --color-tangerine-200: #ffd4b9;
+    --color-tangerine-300: #fab68a;
+    --color-tangerine-400: #e6955e;
+    --color-tangerine-500: #d98245;
+    --color-tangerine-600: #ae5b17;
+    --color-tangerine-700: #904600;
+    --color-tangerine-800: #703500;
+    --color-tangerine-900: #552700;
+    --color-tangerine-950: #381700;
+
+    --color-neutral-50: #f5f7f7;
+    --color-neutral-100: #ebf0ef;
+    --color-neutral-200: #d7e0df;
+    --color-neutral-300: #bdcbc8;
+    --color-neutral-400: #9eafac;
+    --color-neutral-500: #829490;
+    --color-neutral-600: #687976;
+    --color-neutral-700: #52615f;
+    --color-neutral-800: #3e4b49;
+    --color-neutral-900: #2e3836;
+    --color-neutral-950: #1c2322;
+
+    --color-success-50: #ecfcee;
+    --color-success-100: #d5fadb;
+    --color-success-200: #acf2b9;
+    --color-success-300: #75e38f;
+    --color-success-400: #22c55e;
+    --color-success-500: #00ac4d;
+    --color-success-600: #008c3d;
+    --color-success-700: #007130;
+    --color-success-800: #005723;
+    --color-success-900: #004219;
+    --color-success-950: #002a0d;
+
+    --color-warning-50: #fff5ea;
+    --color-warning-100: #ffebd5;
+    --color-warning-200: #ffd6a8;
+    --color-warning-300: #ffb75e;
+    --color-warning-400: #f59e0b;
+    --color-warning-500: #c57d00;
+    --color-warning-600: #a16600;
+    --color-warning-700: #825100;
+    --color-warning-800: #653e00;
+    --color-warning-900: #4c2e00;
+    --color-warning-950: #321c00;
+
+    --color-danger-50: #fff4f3;
+    --color-danger-100: #ffe9e6;
+    --color-danger-200: #ffd2cd;
+    --color-danger-300: #ffb0a8;
+    --color-danger-400: #ff7e76;
+    --color-danger-500: #ef4444;
+    --color-danger-600: #d3242c;
+    --color-danger-700: #b0081b;
+    --color-danger-800: #8a0011;
+    --color-danger-900: #6a010b;
+    --color-danger-950: #470004;
+
+    --color-info-50: #f2f7ff;
+    --color-info-100: #e5efff;
+    --color-info-200: #ccdfff;
+    --color-info-300: #a7c9ff;
+    --color-info-400: #77abff;
+    --color-info-500: #3b82f6;
+    --color-info-600: #276ee0;
+    --color-info-700: #1657bd;
+    --color-info-800: #0c4295;
+    --color-info-900: #083172;
+    --color-info-950: #021e4d;
+
+    /* Tooltip surface from the app shell design (Figma style "Neutral/900") */
+    --color-tooltip: #171717;
+}

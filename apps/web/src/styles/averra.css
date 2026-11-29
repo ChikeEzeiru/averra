@@ -92,6 +92,19 @@
     --color-info-900: #083172;
     --color-info-950: #021e4d;
 
+    /* Brand = graphite. Untitled UI's brand tokens (buttons, focus rings, links, …) all read this scale. */
+    --color-brand-50: #f2f8f7;
+    --color-brand-100: #e5f2ef;
+    --color-brand-200: #cce4e0;
+    --color-brand-300: #acd0ca;
+    --color-brand-400: #89b5ae;
+    --color-brand-500: #6a9a93;
+    --color-brand-600: #507f78;
+    --color-brand-700: #3c6760;
+    --color-brand-800: #2d4f4a;
+    --color-brand-900: #203b37;
+    --color-brand-950: #122623;
+
     /* Tooltip surface from the app shell design (Figma style "Neutral/900") */
     --color-tooltip: #171717;
 }

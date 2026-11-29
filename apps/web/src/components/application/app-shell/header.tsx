@@ -2,6 +2,7 @@
 
 import { Bell02, SearchLg, UserCircle } from "@untitledui/icons";
 import { Button as AriaButton } from "react-aria-components";
+import { Tooltip } from "@/components/base/tooltip/tooltip";
 import { cx } from "@/utils/cx";
 
 const iconButton = cx(
@@ -30,12 +31,16 @@ export const Header = ({ companyName = "Company Name" }: { companyName?: string 
 
         {/* Profile & other actions */}
         <div className="flex h-full shrink-0 items-center gap-3 overflow-clip p-2">
-            <AriaButton aria-label="Notifications" className={iconButton}>
-                <Bell02 size={18} />
-            </AriaButton>
-            <AriaButton aria-label="Account" className={iconButton}>
-                <UserCircle size={18} />
-            </AriaButton>
+            <Tooltip title="Notifications" placement="bottom">
+                <AriaButton aria-label="Notifications" className={iconButton}>
+                    <Bell02 size={18} />
+                </AriaButton>
+            </Tooltip>
+            <Tooltip title="Account" placement="bottom">
+                <AriaButton aria-label="Account" className={iconButton}>
+                    <UserCircle size={18} />
+                </AriaButton>
+            </Tooltip>
         </div>
     </header>
 );

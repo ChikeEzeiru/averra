@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const PrintIcon = createIcon('print', 'PrintIcon', [{"t":"poly","pts":[[7,8.4],[7,3.4],[17,3.4],[17,8.4]],"closed":false},{"t":"poly","pts":[[7,17],[3.4,17],[3.4,8.4],[20.6,8.4],[20.6,17],[17,17]],"closed":false,"strokeOnly":true},{"t":"poly","pts":[[7,13.4],[17,13.4],[17,20.6],[7,20.6]],"closed":true,"strokeOnly":true},{"t":"poly","pts":[[3.4,8.4],[20.6,8.4],[20.6,17],[3.4,17]],"closed":true,"fill":true,"fillOnly":true},{"t":"poly","pts":[[7,13.4],[17,13.4],[17,20.6],[7,20.6]],"closed":true,"detail":true,"fillOnly":true,"cutFill":true,"cutScale":2},{"t":"poly","pts":[[7,13.4],[17,13.4],[17,20.6],[7,20.6]],"closed":true,"fill":true,"fillOnly":true,"layer":2}]);

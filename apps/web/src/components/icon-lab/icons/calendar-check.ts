@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const CalendarCheckIcon = createIcon('calendar-check', 'CalendarCheckIcon', [{"t":"poly","pts":[[20.4,13],[20.4,5.2],[3.6,5.2],[3.6,20.4],[13,20.4]],"closed":false,"strokeOnly":true},{"t":"poly","pts":[[3.6,5.2],[20.4,5.2],[20.4,12.6],[12.6,12.6],[12.6,20.4],[3.6,20.4]],"closed":true,"fill":true,"fillOnly":true},{"t":"poly","pts":[[3.6,10.2],[20.4,10.2]],"closed":false,"detail":true},{"t":"poly","pts":[[8,3],[8,7]],"closed":false},{"t":"poly","pts":[[16,3],[16,7]],"closed":false},{"t":"poly","pts":[[14.6,17.6],[16.6,19.6],[20.6,15.6]],"closed":false}]);

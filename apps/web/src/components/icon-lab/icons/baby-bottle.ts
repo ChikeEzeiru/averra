@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const BabyBottleIcon = createIcon('baby-bottle', 'BabyBottleIcon', [{"t":"poly","pts":[[9.8,5.6],[9.967,4.682,1],[10.444,3.903,1],[11.158,3.383,1],[12,3.2,1],[12.842,3.383,1],[13.556,3.903,1],[14.033,4.682,1],[14.2,5.6],[14.2,7],[9.8,7]],"closed":true,"fill":true},{"t":"poly","pts":[[7.4,7],[16.6,7],[16.6,9.4],[7.4,9.4]],"closed":true,"fill":true},{"t":"poly","pts":[[8,9.4],[16,9.4],[16,20.6],[8,20.6]],"closed":true,"fill":true,"gap":{}},{"t":"poly","pts":[[8,13.2],[10.8,13.2]],"closed":false,"detail":true},{"t":"poly","pts":[[8,16.6],[10.8,16.6]],"closed":false,"detail":true}]);

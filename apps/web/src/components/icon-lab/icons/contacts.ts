@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const ContactsIcon = createIcon('contacts', 'ContactsIcon', [{"t":"poly","pts":[[5.4,3.4],[18.6,3.4],[18.6,20.6],[5.4,20.6]],"closed":true,"fill":true,"gap":{}},{"t":"circle","cx":12,"cy":9.8,"r":2.4,"detail":true},{"t":"poly","pts":[[8.4,17],[8.576,16.197,1],[9.088,15.472,1],[9.884,14.897,1],[10.888,14.527,1],[12,14.4,1],[13.112,14.527,1],[14.116,14.897,1],[14.912,15.472,1],[15.424,16.197,1],[15.6,17]],"closed":false,"detail":true},{"t":"poly","pts":[[3.2,7.4],[5.4,7.4]],"closed":false},{"t":"poly","pts":[[3.2,12],[5.4,12]],"closed":false},{"t":"poly","pts":[[3.2,16.6],[5.4,16.6]],"closed":false}]);

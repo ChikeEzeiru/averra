@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const CalculatorIcon = createIcon('calculator', 'CalculatorIcon', [{"t":"poly","pts":[[5,3.4],[19,3.4],[19,20.6],[5,20.6]],"closed":true,"fill":true,"gap":{}},{"t":"poly","pts":[[8,6.4],[16,6.4],[16,10],[8,10]],"closed":true,"detail":true},{"t":"dot","cx":8.8,"cy":13.6,"detail":true,"size":0.7},{"t":"dot","cx":12,"cy":13.6,"detail":true,"size":0.7},{"t":"dot","cx":15.2,"cy":13.6,"detail":true,"size":0.7},{"t":"dot","cx":8.8,"cy":17.2,"detail":true,"size":0.7},{"t":"dot","cx":12,"cy":17.2,"detail":true,"size":0.7},{"t":"dot","cx":15.2,"cy":17.2,"detail":true,"size":0.7}]);

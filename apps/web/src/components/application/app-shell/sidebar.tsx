@@ -1,29 +1,39 @@
 "use client";
 
-import type { FC } from "react";
 import { usePathname } from "next/navigation";
-import { CreditCard02, File02, Home03, Map02, Package, ReceiptCheck, Settings01, Tool01, Users03 } from "@untitledui/icons";
 import { Link } from "react-aria-components";
 import { Tooltip } from "@/components/base/tooltip/tooltip";
+import type { AppIcon } from "@/components/icons";
+import {
+    CreditCardIcon,
+    FileIcon,
+    HomeIcon,
+    MapIcon,
+    PackageIcon,
+    ReceiptCheckIcon,
+    SettingsIcon,
+    ToolIcon,
+    UsersIcon,
+} from "@/components/icons";
 import { AverraLogomark } from "@/components/foundations/averra-logomark";
 import { cx } from "@/utils/cx";
 
-type NavItem = { label: string; href: string; icon: FC<{ className?: string; size?: number }> };
+type NavItem = { label: string; href: string; icon: AppIcon };
 
 // Labels other than "Customers" are not named in the design yet — adjust as routes land.
 const primaryNav: NavItem[] = [
-    { label: "Home", href: "/", icon: Home03 },
-    { label: "Customers", href: "/customers", icon: Users03 },
-    { label: "Map", href: "/map", icon: Map02 },
-    { label: "Orders", href: "/orders", icon: ReceiptCheck },
-    { label: "Inventory", href: "/inventory", icon: Package },
-    { label: "Payments", href: "/payments", icon: CreditCard02 },
-    { label: "Reports", href: "/reports", icon: File02 },
+    { label: "Home", href: "/", icon: HomeIcon },
+    { label: "Customers", href: "/customers", icon: UsersIcon },
+    { label: "Map", href: "/map", icon: MapIcon },
+    { label: "Orders", href: "/orders", icon: ReceiptCheckIcon },
+    { label: "Inventory", href: "/inventory", icon: PackageIcon },
+    { label: "Payments", href: "/payments", icon: CreditCardIcon },
+    { label: "Reports", href: "/reports", icon: FileIcon },
 ];
 
 const secondaryNav: NavItem[] = [
-    { label: "Settings", href: "/settings", icon: Settings01 },
-    { label: "Tools", href: "/tools", icon: Tool01 },
+    { label: "Settings", href: "/settings", icon: SettingsIcon },
+    { label: "Tools", href: "/tools", icon: ToolIcon },
 ];
 
 // Zero-height in the layout (as in Figma); the 1px line draws just above its slot.

@@ -1,9 +1,9 @@
 "use client";
 
-import { Building07, Lock03, Mail01, User01 } from "@untitledui/icons";
 import Link from "next/link";
 import type { FormEvent } from "react";
 import { Button as AriaButton } from "react-aria-components";
+import { BuildingIcon, LockIcon, MailIcon, UserIcon } from "@/components/icons";
 import { AuthField, primaryButton } from "./auth-ui";
 
 export const SignUpForm = () => {
@@ -13,15 +13,15 @@ export const SignUpForm = () => {
     return (
         <form onSubmit={onSubmit} className="flex w-full flex-col gap-10">
             <div className="flex flex-col gap-4">
-                <AuthField label="Company name" name="company" placeholder="e.g. Northwind Foods" icon={Building07} isRequired autoComplete="organization" />
-                <AuthField label="Your work email" name="email" type="email" placeholder="e.g. elsa@workemail.com" icon={Mail01} isRequired autoComplete="email" />
-                <AuthField label="Your full name" name="name" placeholder="e.g. Elsa Gozie" icon={User01} isRequired autoComplete="name" />
+                <AuthField label="Company name" name="company" placeholder="e.g. Northwind Foods" icon={BuildingIcon} isRequired autoComplete="organization" />
+                <AuthField label="Your work email" name="email" type="email" placeholder="e.g. elsa@workemail.com" icon={MailIcon} isRequired autoComplete="email" />
+                <AuthField label="Your full name" name="name" placeholder="e.g. Elsa Gozie" icon={UserIcon} isRequired autoComplete="name" />
                 <AuthField
                     label="Create a password"
                     name="password"
                     type="password"
                     placeholder="••••••••••••"
-                    icon={Lock03}
+                    icon={LockIcon}
                     isRequired
                     autoComplete="new-password"
                 />

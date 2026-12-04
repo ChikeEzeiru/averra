@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const SunIcon = createIcon('sun', 'SunIcon', [{"t":"circle","cx":12,"cy":12,"r":4.2,"fill":true},{"t":"poly","pts":[[19.2,12],[21.4,12]],"closed":false},{"t":"poly","pts":[[17.091,17.091],[18.647,18.647]],"closed":false},{"t":"poly","pts":[[12,19.2],[12,21.4]],"closed":false},{"t":"poly","pts":[[6.909,17.091],[5.353,18.647]],"closed":false},{"t":"poly","pts":[[4.8,12],[2.6,12]],"closed":false},{"t":"poly","pts":[[6.909,6.909],[5.353,5.353]],"closed":false},{"t":"poly","pts":[[12,4.8],[12,2.6]],"closed":false},{"t":"poly","pts":[[17.091,6.909],[18.647,5.353]],"closed":false}]);

@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const ChipIcon = createIcon('chip', 'ChipIcon', [{"t":"poly","pts":[[6.6,6.6],[17.4,6.6],[17.4,17.4],[6.6,17.4]],"closed":true,"fill":true},{"t":"poly","pts":[[9.8,9.8],[14.2,9.8],[14.2,14.2],[9.8,14.2]],"closed":true,"detail":true},{"t":"poly","pts":[[9.8,3.4],[9.8,6.6]],"closed":false},{"t":"poly","pts":[[14.2,3.4],[14.2,6.6]],"closed":false},{"t":"poly","pts":[[9.8,17.4],[9.8,20.6]],"closed":false},{"t":"poly","pts":[[14.2,17.4],[14.2,20.6]],"closed":false},{"t":"poly","pts":[[3.4,9.8],[6.6,9.8]],"closed":false},{"t":"poly","pts":[[3.4,14.2],[6.6,14.2]],"closed":false},{"t":"poly","pts":[[17.4,9.8],[20.6,9.8]],"closed":false},{"t":"poly","pts":[[17.4,14.2],[20.6,14.2]],"closed":false}]);

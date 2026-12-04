@@ -1,8 +1,9 @@
 "use client";
 
-import type { FC, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Input as AriaInput, Label as AriaLabel, TextField as AriaTextField } from "react-aria-components";
 import type { TextFieldProps as AriaTextFieldProps } from "react-aria-components";
+import type { AppIcon } from "@/components/icons";
 import { cx } from "@/utils/cx";
 
 /**
@@ -21,8 +22,8 @@ export const primaryButton = cx(
 type AuthFieldProps = Omit<AriaTextFieldProps, "children"> & {
     label: string;
     placeholder?: string;
-    /** Untitled UI icon component, rendered at 16px with a 1.5px stroke. */
-    icon: FC<{ size?: number; strokeWidth?: number; className?: string }>;
+    /** Icon from `@/components/icons`, rendered at 16px with weight 1.5 (a 1px line, as the Untitled icons here had). */
+    icon: AppIcon;
     /** Optional element inside the input on the right (e.g. a submit button). */
     trailing?: ReactNode;
 };
@@ -38,7 +39,7 @@ export const AuthField = ({ label, placeholder, icon: Icon, trailing, className,
                 trailing ? "pr-1" : "pr-3",
             )}
         >
-            <Icon size={16} strokeWidth={1.5} className="shrink-0 text-neutral-500" />
+            <Icon size={16} weight={1.5} className="shrink-0 text-neutral-500" />
             <AriaInput
                 placeholder={placeholder}
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-500"

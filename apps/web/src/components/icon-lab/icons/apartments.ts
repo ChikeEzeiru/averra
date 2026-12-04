@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const ApartmentsIcon = createIcon('apartments', 'ApartmentsIcon', [{"t":"poly","pts":[[3.4,6.2],[12.6,6.2],[12.6,10.6],[20.6,10.6],[20.6,20.6],[3.4,20.6]],"closed":true,"fill":true,"gap":{}},{"t":"poly","pts":[[12.6,10.6],[12.6,20.6]],"closed":false,"detail":true},{"t":"poly","pts":[[6.6,10],[9.4,10]],"closed":false,"detail":true},{"t":"poly","pts":[[6.6,13.6],[9.4,13.6]],"closed":false,"detail":true},{"t":"poly","pts":[[6.6,17.2],[9.4,17.2]],"closed":false,"detail":true},{"t":"poly","pts":[[15.4,14.2],[17.8,14.2]],"closed":false,"detail":true},{"t":"poly","pts":[[15.4,17.4],[17.8,17.4]],"closed":false,"detail":true}]);

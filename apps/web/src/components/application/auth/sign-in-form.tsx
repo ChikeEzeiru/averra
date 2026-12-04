@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight, Mail01 } from "@untitledui/icons";
 import Link from "next/link";
 import type { FormEvent } from "react";
 import { Button as AriaButton } from "react-aria-components";
+import { ArrowRightIcon, MailIcon } from "@/components/icons";
 import { cx } from "@/utils/cx";
 import { AuthField, primaryButton } from "./auth-ui";
 
@@ -38,12 +38,12 @@ export const SignInForm = () => {
                     name="email"
                     type="email"
                     placeholder="e.g. elsa@workemail.com"
-                    icon={Mail01}
+                    icon={MailIcon}
                     isRequired
                     autoComplete="email"
                     trailing={
                         <AriaButton type="submit" aria-label="Continue with email" className={cx(primaryButton, "size-7 shrink-0 p-0")}>
-                            <ArrowRight size={16} strokeWidth={1.5} />
+                            <ArrowRightIcon size={16} weight={1.5} />
                         </AriaButton>
                     }
                 />

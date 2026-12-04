@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const StockLocationIcon = createIcon('stock-location', 'StockLocationIcon', [{"t":"poly","pts":[[3.4,10],[13.8,10],[13.8,20.6],[3.4,20.6]],"closed":true,"fill":true},{"t":"poly","pts":[[8.6,10],[8.6,13.6]],"closed":false,"detail":true},{"t":"poly","pts":[[14.629,8.8],[14.28,7.912,1],[14.209,6.961,1],[14.421,6.031,1],[14.898,5.205,1],[15.597,4.556,1],[16.457,4.142,1],[17.4,4,1],[18.343,4.142,1],[19.203,4.556,1],[19.902,5.205,1],[20.379,6.031,1],[20.591,6.961,1],[20.52,7.912,1],[20.171,8.8],[17.4,12.8]],"closed":true,"fill":true},{"t":"circle","cx":17.4,"cy":7.2,"r":1.1,"detail":true}]);

@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const CalendarPlusIcon = createIcon('calendar-plus', 'CalendarPlusIcon', [{"t":"poly","pts":[[20.4,13],[20.4,5.2],[3.6,5.2],[3.6,20.4],[13,20.4]],"closed":false,"strokeOnly":true},{"t":"poly","pts":[[3.6,5.2],[20.4,5.2],[20.4,12.6],[12.6,12.6],[12.6,20.4],[3.6,20.4]],"closed":true,"fill":true,"fillOnly":true},{"t":"poly","pts":[[3.6,10.2],[20.4,10.2]],"closed":false,"detail":true},{"t":"poly","pts":[[8,3],[8,7]],"closed":false},{"t":"poly","pts":[[16,3],[16,7]],"closed":false},{"t":"poly","pts":[[17.4,14.4],[17.4,20.6]],"closed":false},{"t":"poly","pts":[[14.3,17.5],[20.5,17.5]],"closed":false}]);

@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const AdjustmentsIcon = createIcon('adjustments', 'AdjustmentsIcon', [{"t":"poly","pts":[[3.4,6],[12.6,6]],"closed":false},{"t":"circle","cx":15,"cy":6,"r":2.2,"fill":true},{"t":"poly","pts":[[17.4,6],[20.6,6]],"closed":false},{"t":"poly","pts":[[3.4,12],[5.6,12]],"closed":false},{"t":"circle","cx":8,"cy":12,"r":2.2,"fill":true},{"t":"poly","pts":[[10.4,12],[20.6,12]],"closed":false},{"t":"poly","pts":[[3.4,18],[10.6,18]],"closed":false},{"t":"circle","cx":13,"cy":18,"r":2.2,"fill":true},{"t":"poly","pts":[[15.4,18],[20.6,18]],"closed":false}]);

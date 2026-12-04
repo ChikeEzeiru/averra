@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const OrdersIcon = createIcon('orders', 'OrdersIcon', [{"t":"poly","pts":[[8.6,4.6],[5,4.6],[5,17.2]],"closed":false,"strokeOnly":true,"when":"open"},{"t":"poly","pts":[[5,20.6],[19,20.6],[19,4.6],[15.4,4.6]],"closed":false,"strokeOnly":true,"when":"open","ext":true},{"t":"poly","pts":[[8.6,4.6],[5,4.6],[5,20.6],[19,20.6],[19,4.6],[15.4,4.6]],"closed":false,"strokeOnly":true,"when":"closed"},{"t":"poly","pts":[[5,4.6],[19,4.6],[19,20.6],[5,20.6]],"closed":true,"fill":true,"fillOnly":true},{"t":"poly","pts":[[8.6,2.8],[15.4,2.8],[15.4,6.2],[8.6,6.2]],"closed":true,"fill":true},{"t":"poly","pts":[[8.6,13.4],[11,15.8],[15.6,11.2]],"closed":false,"detail":true}]);

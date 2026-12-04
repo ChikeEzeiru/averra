@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const OfficeIcon = createIcon('office', 'OfficeIcon', [{"t":"poly","pts":[[5.6,3.4],[18.4,3.4],[18.4,20.6],[5.6,20.6]],"closed":true,"fill":true,"gap":{}},{"t":"poly","pts":[[9,7.4],[10.6,7.4]],"closed":false,"detail":true},{"t":"poly","pts":[[13.4,7.4],[15,7.4]],"closed":false,"detail":true},{"t":"poly","pts":[[9,11],[10.6,11]],"closed":false,"detail":true},{"t":"poly","pts":[[13.4,11],[15,11]],"closed":false,"detail":true},{"t":"poly","pts":[[9,14.6],[10.6,14.6]],"closed":false,"detail":true},{"t":"poly","pts":[[13.4,14.6],[15,14.6]],"closed":false,"detail":true}]);

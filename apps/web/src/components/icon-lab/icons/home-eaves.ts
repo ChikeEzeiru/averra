@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const HomeEavesIcon = createIcon('home-eaves', 'HomeEavesIcon', [{"t":"poly","pts":[[2.4,11.6],[12,3.6],[21.6,11.6]],"closed":false},{"t":"poly","pts":[[5,9.43],[5,17.2]],"closed":false,"strokeOnly":true,"when":"open"},{"t":"poly","pts":[[5,20.6],[19,20.6],[19,9.43]],"closed":false,"strokeOnly":true,"when":"open","ext":true},{"t":"poly","pts":[[5,9.43],[5,20.6],[19,20.6],[19,9.43]],"closed":false,"strokeOnly":true,"when":"closed"},{"t":"poly","pts":[[2.4,11.6],[12,3.6],[21.6,11.6],[19,11.6],[19,20.6],[5,20.6],[5,11.6]],"closed":true,"fill":true,"fillOnly":true}]);

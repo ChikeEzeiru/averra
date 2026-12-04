@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const ImagePlusIcon = createIcon('image-plus', 'ImagePlusIcon', [{"t":"poly","pts":[[13.4,4.4],[3.4,4.4],[3.4,19.6],[20.6,19.6],[20.6,11.4]],"closed":false,"strokeOnly":true},{"t":"poly","pts":[[3.4,4.4],[13.4,4.4],[13.4,11.4],[20.6,11.4],[20.6,19.6],[3.4,19.6]],"closed":true,"fill":true,"fillOnly":true},{"t":"poly","pts":[[3.4,16.2],[9,10.6],[15,16.6]],"closed":false,"detail":true},{"t":"poly","pts":[[13.2,14.8],[16,12],[20.6,16.6]],"closed":false,"detail":true},{"t":"poly","pts":[[17.4,3.4],[17.4,9.4]],"closed":false},{"t":"poly","pts":[[14.4,6.4],[20.4,6.4]],"closed":false}]);

@@ -1,0 +1,3 @@
+import { createIcon } from '../create-icon';
+
+export const AuditIcon = createIcon('audit', 'AuditIcon', [{"t":"poly","pts":[[11,20.6],[5,20.6],[5,3.4],[19,3.4],[19,10.4]],"closed":false,"strokeOnly":true},{"t":"poly","pts":[[5,3.4],[19,3.4],[19,20.6],[5,20.6]],"closed":true,"fill":true,"fillOnly":true},{"t":"poly","pts":[[8.4,7.6],[15.6,7.6]],"closed":false,"detail":true},{"t":"poly","pts":[[8.4,11],[11.6,11]],"closed":false,"detail":true},{"t":"circle","cx":16,"cy":16,"r":3.2,"detail":true,"fillOnly":true,"cutFill":true,"cutScale":3},{"t":"circle","cx":16,"cy":16,"r":3.2},{"t":"poly","pts":[[18.4,18.4],[20.8,20.8]],"closed":false}]);

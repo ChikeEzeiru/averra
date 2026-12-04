@@ -1,0 +1,57 @@
+"use client";
+
+import type { FC, ReactNode } from "react";
+import { Input as AriaInput, Label as AriaLabel, TextField as AriaTextField } from "react-aria-components";
+import type { TextFieldProps as AriaTextFieldProps } from "react-aria-components";
+import { cx } from "@/utils/cx";
+
+/**
+ * Figma "Buttons/Button" (dark): neutral-800 → neutral-950 gradient, 1px neutral-900 ring,
+ * soft drop shadow, and an inner bevel (dark bottom edge, faint white top edge).
+ */
+export const primaryButton = cx(
+    "relative flex cursor-pointer items-center justify-center gap-1 overflow-clip rounded-xs px-3 py-2 text-sm font-semibold text-white",
+    "bg-linear-to-b from-neutral-800 to-neutral-950",
+    "shadow-[0_0_0_1px_var(--color-neutral-900),0_2px_4px_-1px_rgb(28_35_34/0.5)]",
+    "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_-1px_1.2px_0.35px_var(--color-neutral-950),inset_0_0.5px_1px_0_rgb(255_255_255/0.15)]",
+    "transition duration-100 ease-linear hover:from-neutral-700 hover:to-neutral-900",
+    "outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+);
+
+type AuthFieldProps = Omit<AriaTextFieldProps, "children"> & {
+    label: string;
+    placeholder?: string;
+    /** Untitled UI icon component, rendered at 16px with a 1.5px stroke. */
+    icon: FC<{ size?: number; strokeWidth?: number; className?: string }>;
+    /** Optional element inside the input on the right (e.g. a submit button). */
+    trailing?: ReactNode;
+};
+
+/** Figma "Input field": 12px label, 4px gap, white input with 16px leading icon. */
+export const AuthField = ({ label, placeholder, icon: Icon, trailing, className, ...props }: AuthFieldProps) => (
+    <AriaTextField {...props} className={cx("flex w-full flex-col gap-1", className as string)}>
+        <AriaLabel className="text-xs text-neutral-800">{label}</AriaLabel>
+        <div
+            className={cx(
+                "flex h-9 w-full items-center gap-2 rounded-xs bg-white pl-3 shadow-[0_1px_1px_rgb(0_0_0/0.05)] ring-1 ring-neutral-200 transition duration-100 ease-linear ring-inset",
+                "focus-within:ring-2 focus-within:ring-graphite-500",
+                trailing ? "pr-1" : "pr-3",
+            )}
+        >
+            <Icon size={16} strokeWidth={1.5} className="shrink-0 text-neutral-500" />
+            <AriaInput
+                placeholder={placeholder}
+                className="h-full min-w-0 flex-1 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-500"
+            />
+            {trailing}
+        </div>
+    </AriaTextField>
+);
+
+/** Heading + supporting copy at the top of each auth form. */
+export const AuthIntro = ({ title, children }: { title: string; children: ReactNode }) => (
+    <div className="flex flex-col gap-3">
+        <h1 className="text-lg/[26px] font-semibold tracking-[-0.32px] text-neutral-950">{title}</h1>
+        <div className="flex flex-col gap-5 text-sm text-neutral-700">{children}</div>
+    </div>
+);

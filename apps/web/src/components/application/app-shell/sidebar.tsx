@@ -2,7 +2,7 @@
 
 import type { FC } from "react";
 import { usePathname } from "next/navigation";
-import { CreditCard02, File02, Home03, Package, ReceiptCheck, Settings01, Tool01, Users03 } from "@untitledui/icons";
+import { CreditCard02, File02, Home03, Map02, Package, ReceiptCheck, Settings01, Tool01, Users03 } from "@untitledui/icons";
 import { Link } from "react-aria-components";
 import { Tooltip } from "@/components/base/tooltip/tooltip";
 import { AverraLogomark } from "@/components/foundations/averra-logomark";
@@ -14,6 +14,7 @@ type NavItem = { label: string; href: string; icon: FC<{ className?: string; siz
 const primaryNav: NavItem[] = [
     { label: "Home", href: "/", icon: Home03 },
     { label: "Customers", href: "/customers", icon: Users03 },
+    { label: "Map", href: "/map", icon: Map02 },
     { label: "Orders", href: "/orders", icon: ReceiptCheck },
     { label: "Inventory", href: "/inventory", icon: Package },
     { label: "Payments", href: "/payments", icon: CreditCard02 },

@@ -7,6 +7,12 @@
 @theme {
     --font-body: var(--font-google-sans-flex, "Google Sans Flex"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     --font-display: var(--font-google-sans-flex, "Google Sans Flex"), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    /* Google Sans Flex stylistic set 1 = single-storey "a" (it changes no other glyph). Applied on <html> by
+       Tailwind's preflight, and inherited by buttons, inputs and other form controls. */
+    --default-font-feature-settings: "ss01";
+
+    /* Sign-in page switches to its split card at 1000px (matches Attio). Use as `split:`. */
+    --breakpoint-split: 1000px;
 
     --color-graphite-50: #f2f8f7;
     --color-graphite-100: #e5f2ef;

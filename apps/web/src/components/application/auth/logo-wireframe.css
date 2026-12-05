@@ -1,0 +1,73 @@
+/*
+ * Logo wireframe (see logo-wireframe.tsx). Black lines: outline 0.5px at 25% opacity,
+ * dashed guides 0.375px at 15%, hatch 0.25px at 25%. The guide lines and dots stay still throughout.
+ * One 4.5s pass, played forward then in reverse (animation-direction: alternate), forever:
+ *   0–10%    dots only
+ *   10–55%   the outline draws itself in
+ *   50–80%   the hatch fades in
+ *   80–100%  the formed mark holds
+ * Because it alternates, the mark holds ~1.8s when formed and ~0.9s at dots-only, and never resets.
+ * Default (unanimated) styles are the formed mark, which is what reduced motion shows.
+ */
+
+/* Dashed and a little fainter than the outline */
+.lw-guides {
+    stroke: #000;
+    stroke-opacity: 0.15;
+    stroke-width: 0.375;
+    stroke-dasharray: 4 6;
+}
+
+/* Styles inherit to each run's <path> */
+.lw-outline {
+    fill: none;
+    stroke: #000;
+    stroke-opacity: 0.25;
+    stroke-width: 0.5;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+}
+
+.lw-hatch-line {
+    stroke: #000;
+    stroke-opacity: 0.25;
+    stroke-width: 0.25;
+}
+
+.lw-dots {
+    fill: #000;
+    fill-opacity: 0.25;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .lw-outline path {
+        animation: lw-outline 4.5s linear infinite alternate both;
+    }
+    .lw-hatch {
+        animation: lw-hatch 4.5s linear infinite alternate both;
+    }
+}
+
+@keyframes lw-outline {
+    0%,
+    10% {
+        stroke-dashoffset: 1;
+        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    55%,
+    100% {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes lw-hatch {
+    0%,
+    50% {
+        opacity: 0;
+        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    80%,
+    100% {
+        opacity: 1;
+    }
+}

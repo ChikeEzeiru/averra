@@ -1,3 +1,4 @@
+import { LogoWireframe } from "@/components/application/auth/logo-wireframe";
 import { AverraLogo } from "@/components/foundations/averra-logo";
 import { AverraLogomark } from "@/components/foundations/averra-logomark";
 
@@ -31,13 +32,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
 
                     {/* Brand panel (Figma "Testimonial card with shader bg") */}
                     <section className="relative hidden flex-col items-center justify-center gap-8 overflow-clip border-l border-neutral-200 bg-graphite-100 p-6 split:flex">
-                        <img
-                            src="/brand/auth-panel-shape.svg"
-                            alt=""
-                            width={480}
-                            height={460}
-                            className="pointer-events-none absolute top-1/2 left-1/2 h-[460px] w-[480px] max-w-none -translate-x-1/2 -translate-y-1/2"
-                        />
+                        <LogoWireframe className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
                         <AverraLogomark className="relative size-8" />
                         <figure className="relative flex w-full flex-col items-center gap-8 text-center">
                             <blockquote className="text-2xl/8 font-medium tracking-[-0.48px] text-balance text-neutral-900">

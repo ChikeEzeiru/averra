@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Input as AriaInput, Label as AriaLabel, TextField as AriaTextField } from "react-aria-components";
+import type { ReactNode, Ref } from "react";
+import { FieldError as AriaFieldError, Input as AriaInput, Label as AriaLabel, Text as AriaText, TextField as AriaTextField } from "react-aria-components";
 import type { TextFieldProps as AriaTextFieldProps } from "react-aria-components";
 import type { AppIcon } from "@/components/icons";
 import { cx } from "@/utils/cx";
@@ -26,26 +26,48 @@ type AuthFieldProps = Omit<AriaTextFieldProps, "children"> & {
     icon: AppIcon;
     /** Optional element inside the input on the right (e.g. a submit button). */
     trailing?: ReactNode;
+    /** Error shown under the input (red border + message). Null or omitted means valid. */
+    error?: string | null;
+    /** Short guidance shown at the right of the label row while the input is focused. */
+    hint?: string;
+    inputRef?: Ref<HTMLInputElement>;
 };
 
-/** Figma "Input field": 12px label, 4px gap, white input with 16px leading icon. */
-export const AuthField = ({ label, placeholder, icon: Icon, trailing, className, ...props }: AuthFieldProps) => (
-    <AriaTextField {...props} className={cx("flex w-full flex-col gap-1", className as string)}>
-        <AriaLabel className="text-xs text-neutral-800">{label}</AriaLabel>
+/**
+ * Figma "Input field": 12px label, 4px gap, white input with 16px leading icon.
+ * Validation is driven by the form (`error`); the browser's own required-field bubbles are off.
+ */
+export const AuthField = ({ label, placeholder, icon: Icon, trailing, className, error, hint, inputRef, ...props }: AuthFieldProps) => (
+    <AriaTextField
+        {...props}
+        isInvalid={!!error}
+        validationBehavior="aria"
+        className={cx("group flex w-full flex-col gap-1", className as string)}
+    >
+        <div className="flex items-center justify-between gap-2">
+            <AriaLabel className="text-xs text-neutral-800">{label}</AriaLabel>
+            {hint && (
+                <AriaText slot="description" className="hidden text-xs text-neutral-500 group-has-[input:focus]:block">
+                    {hint}
+                </AriaText>
+            )}
+        </div>
         <div
             className={cx(
-                "flex h-9 w-full items-center gap-2 rounded-xs bg-white pl-3 shadow-[0_1px_1px_rgb(0_0_0/0.05)] ring-1 ring-neutral-200 transition duration-100 ease-linear ring-inset",
-                "focus-within:ring-2 focus-within:ring-graphite-500",
+                "flex h-9 w-full items-center gap-2 rounded-xs bg-white pl-3 shadow-[0_1px_1px_rgb(0_0_0/0.05)] ring-1 transition duration-100 ease-linear ring-inset",
+                error ? "ring-danger-500 focus-within:ring-2 focus-within:ring-danger-500" : "ring-neutral-200 focus-within:ring-2 focus-within:ring-graphite-500",
                 trailing ? "pr-1" : "pr-3",
             )}
         >
             <Icon size={16} weight={1.5} className="shrink-0 text-neutral-500" />
             <AriaInput
+                ref={inputRef}
                 placeholder={placeholder}
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-500"
             />
             {trailing}
         </div>
+        <AriaFieldError className="text-xs text-danger-600">{error}</AriaFieldError>
     </AriaTextField>
 );
 

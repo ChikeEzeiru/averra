@@ -6,6 +6,8 @@ import { Button as AriaButton } from "react-aria-components";
 import { ArrowRightIcon, MailIcon } from "@/components/icons";
 import { cx } from "@/utils/cx";
 import { AuthField, primaryButton } from "./auth-ui";
+import { useValidatedFields } from "./use-validated-fields";
+import { validateEmail } from "./validation";
 
 /** Monochrome Google "G" so it sits on the dark button. */
 const GoogleIcon = ({ className }: { className?: string }) => (
@@ -15,8 +17,13 @@ const GoogleIcon = ({ className }: { className?: string }) => (
 );
 
 export const SignInForm = () => {
-    // Auth isn't wired up yet; keep the page from reloading on submit.
-    const onSubmit = (event: FormEvent<HTMLFormElement>) => event.preventDefault();
+    const { field, validateAll } = useValidatedFields({ email: validateEmail });
+
+    const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!validateAll()) return;
+        // Auth isn't wired up yet: this is where the sign-in email gets sent.
+    };
 
     return (
         <div className="flex w-full flex-col gap-4">
@@ -32,7 +39,7 @@ export const SignInForm = () => {
                 <span className="h-px flex-1 bg-neutral-200" />
             </div>
 
-            <form onSubmit={onSubmit} className="w-full">
+            <form onSubmit={onSubmit} noValidate className="w-full">
                 <AuthField
                     label="Sign in with email"
                     name="email"
@@ -41,6 +48,7 @@ export const SignInForm = () => {
                     icon={MailIcon}
                     isRequired
                     autoComplete="email"
+                    {...field("email")}
                     trailing={
                         <AriaButton type="submit" aria-label="Continue with email" className={cx(primaryButton, "size-7 shrink-0 p-0")}>
                             <ArrowRightIcon size={16} weight={1.5} />

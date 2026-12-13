@@ -1,0 +1,50 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { isRequiredMessage } from "./validation";
+
+type Rule = (value: string) => string | null;
+
+/**
+ * Field state for the auth forms. Errors appear:
+ *   - on submit, for every field (empty or not), with focus moved to the first one
+ *   - on leaving a field that has text in it (e.g. a mistyped email), never while typing
+ * and disappear as soon as the field is fixed (or, for "you've not entered…", as soon as anything is typed).
+ */
+export function useValidatedFields<K extends string>(rules: Record<K, Rule>) {
+    const keys = Object.keys(rules) as K[];
+    const [values, setValues] = useState(() => Object.fromEntries(keys.map((k) => [k, ""])) as Record<K, string>);
+    const [errors, setErrors] = useState(() => Object.fromEntries(keys.map((k) => [k, null])) as Record<K, string | null>);
+    const inputs = useRef({} as Record<K, HTMLInputElement | null>);
+
+    const setError = (key: K, error: string | null) => setErrors((prev) => (prev[key] === error ? prev : { ...prev, [key]: error }));
+
+    const field = (key: K) => ({
+        value: values[key],
+        error: errors[key],
+        inputRef: (el: HTMLInputElement | null) => {
+            inputs.current[key] = el;
+        },
+        onChange: (value: string) => {
+            setValues((prev) => ({ ...prev, [key]: value }));
+            const current = errors[key];
+            if (!current) return;
+            // Clear once fixed; a "you've not entered…" message clears as soon as anything is typed.
+            if (rules[key](value) === null || (isRequiredMessage(current) && value.trim())) setError(key, null);
+        },
+        onBlur: () => {
+            if (values[key].trim()) setError(key, rules[key](values[key]));
+        },
+    });
+
+    /** Checks every field; returns true when all are valid, otherwise focuses the first invalid one. */
+    const validateAll = () => {
+        const next = Object.fromEntries(keys.map((k) => [k, rules[k](values[k])])) as Record<K, string | null>;
+        setErrors(next);
+        const first = keys.find((k) => next[k]);
+        if (first) inputs.current[first]?.focus();
+        return !first;
+    };
+
+    return { values, field, validateAll };
+}

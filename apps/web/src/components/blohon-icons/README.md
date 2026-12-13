@@ -1,10 +1,10 @@
-# Icon Lab icons for React and Next.js
+# Blohon Icons for React and Next.js
 
-322 icons, generated from Icon Lab. Each icon is its own component, so your bundle only includes the icons you import.
+322 icons, generated from Blohon Icons. Each icon is its own component, so your bundle only includes the icons you import.
 
 ## Setup
 
-1. Copy this `icon-lab` folder into your project, for example `src/components/icon-lab`.
+1. Copy this `blohon-icons` folder into your project, for example `src/components/blohon-icons`.
 2. Import icons from it.
 
 No packages to install. It needs React 18 or 19 and works in Next.js server and client components.
@@ -12,7 +12,7 @@ No packages to install. It needs React 18 or 19 and works in Next.js server and 
 ## Use
 
 ```tsx
-import { HomeIcon, ClockCheckIcon } from '@/components/icon-lab';
+import { HomeIcon, ClockCheckIcon } from '@/components/blohon-icons';
 
 <HomeIcon />
 <ClockCheckIcon variant="fill" weight={1.5} size={20} />
@@ -42,7 +42,7 @@ Any other SVG prop (`className`, `style`, `onClick` and so on) passes through to
 If you need to choose an icon from a string, such as icons stored in a database, use the map in `all.ts`. It imports every icon, so only use it where you need it.
 
 ```tsx
-import { icons, type IconName } from '@/components/icon-lab/all';
+import { icons, type IconName } from '@/components/blohon-icons/all';
 
 const Icon = icons[name as IconName];
 <Icon />
@@ -50,6 +50,6 @@ const Icon = icons[name as IconName];
 
 ## Naming
 
-Icon names in Icon Lab turn into PascalCase with `Icon` on the end: `chevron-right` is `ChevronRightIcon`, `bell-dot` is `BellDotIcon`.
+Icon names in Blohon Icons turn into PascalCase with `Icon` on the end: `chevron-right` is `ChevronRightIcon`, `bell-dot` is `BellDotIcon`.
 
-Don't edit the files by hand. When icons change in Icon Lab, the folder gets regenerated.
+Don't edit the files by hand. When icons change in Blohon Icons, the folder gets regenerated.

@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Generated from Icon Lab. Draws an icon's shapes as SVG markup for the chosen style and weight.
+// Generated from Blohon Icons. Draws an icon's shapes as SVG markup for the chosen style and weight.
   // ---------- Geometry helpers ----------
   const f = n => (Math.round(n * 100) / 100).toString();
   const P = (x, y) => [x, y];

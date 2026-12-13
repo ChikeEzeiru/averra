@@ -1,17 +1,17 @@
 import { forwardRef } from "react";
 import type { ComponentType, RefAttributes } from "react";
-import * as Lab from "@/components/icon-lab";
-import type { IconProps } from "@/components/icon-lab";
+import * as Blohon from "@/components/blohon-icons";
+import type { IconProps } from "@/components/blohon-icons";
 
 /**
- * Averra's icon set: Icon Lab icons with the app-wide settings applied.
- * Import icons from here, not from `@/components/icon-lab` directly, so the settings stay in one place.
+ * Averra's icon set: Blohon Icons with the app-wide settings applied.
+ * Import icons from here, not from `@/components/blohon-icons` directly, so the settings stay in one place.
  *
- * - radius 2, smoothing 0.6 (Icon Lab default)
+ * - radius 2, smoothing 0.6 (Blohon Icons default)
  * - weight 2 on the 24px grid: the same "1.5px" Untitled icons give at 18px (sidebar, header).
  *   Weight is on the 24px grid, so the drawn line is weight × size / 24. The 16px form-field icons
  *   pass weight={1.5} for a 1px line, matching the Untitled stroke 1.5 they used before.
- * - open outlines on (Icon Lab default)
+ * - open outlines on (Blohon Icons default)
  */
 export const ICON_DEFAULTS = { radius: 2, smoothing: 0.6, weight: 2, open: true } as const satisfies Partial<IconProps>;
 
@@ -23,21 +23,21 @@ const withDefaults = (Icon: AppIcon, name: string): AppIcon => {
     return Wrapped;
 };
 
-// Add icons here as the app needs them (names follow Icon Lab: `credit-card` → CreditCardIcon).
-export const ArrowRightIcon = withDefaults(Lab.ArrowRightIcon, "ArrowRightIcon");
-export const BellIcon = withDefaults(Lab.BellIcon, "BellIcon");
-export const BuildingIcon = withDefaults(Lab.BuildingIcon, "BuildingIcon");
-export const CreditCardIcon = withDefaults(Lab.CreditCardIcon, "CreditCardIcon");
-export const FileIcon = withDefaults(Lab.FileIcon, "FileIcon");
-export const HomeIcon = withDefaults(Lab.HomeIcon, "HomeIcon");
-export const LockIcon = withDefaults(Lab.LockIcon, "LockIcon");
-export const MailIcon = withDefaults(Lab.MailIcon, "MailIcon");
-export const MapIcon = withDefaults(Lab.MapIcon, "MapIcon");
-export const PackageIcon = withDefaults(Lab.PackageIcon, "PackageIcon");
-export const ReceiptCheckIcon = withDefaults(Lab.ReceiptCheckIcon, "ReceiptCheckIcon");
-export const SearchIcon = withDefaults(Lab.SearchIcon, "SearchIcon");
-export const SettingsIcon = withDefaults(Lab.SettingsIcon, "SettingsIcon");
-export const ToolIcon = withDefaults(Lab.ToolIcon, "ToolIcon");
-export const UserCircleIcon = withDefaults(Lab.UserCircleIcon, "UserCircleIcon");
-export const UserIcon = withDefaults(Lab.UserIcon, "UserIcon");
-export const UsersIcon = withDefaults(Lab.UsersIcon, "UsersIcon");
+// Add icons here as the app needs them (names follow Blohon Icons: `credit-card` → CreditCardIcon).
+export const ArrowRightIcon = withDefaults(Blohon.ArrowRightIcon, "ArrowRightIcon");
+export const BellIcon = withDefaults(Blohon.BellIcon, "BellIcon");
+export const BuildingIcon = withDefaults(Blohon.BuildingIcon, "BuildingIcon");
+export const CreditCardIcon = withDefaults(Blohon.CreditCardIcon, "CreditCardIcon");
+export const FileIcon = withDefaults(Blohon.FileIcon, "FileIcon");
+export const HomeIcon = withDefaults(Blohon.HomeIcon, "HomeIcon");
+export const LockIcon = withDefaults(Blohon.LockIcon, "LockIcon");
+export const MailIcon = withDefaults(Blohon.MailIcon, "MailIcon");
+export const MapIcon = withDefaults(Blohon.MapIcon, "MapIcon");
+export const PackageIcon = withDefaults(Blohon.PackageIcon, "PackageIcon");
+export const ReceiptCheckIcon = withDefaults(Blohon.ReceiptCheckIcon, "ReceiptCheckIcon");
+export const SearchIcon = withDefaults(Blohon.SearchIcon, "SearchIcon");
+export const SettingsIcon = withDefaults(Blohon.SettingsIcon, "SettingsIcon");
+export const ToolIcon = withDefaults(Blohon.ToolIcon, "ToolIcon");
+export const UserCircleIcon = withDefaults(Blohon.UserCircleIcon, "UserCircleIcon");
+export const UserIcon = withDefaults(Blohon.UserIcon, "UserIcon");
+export const UsersIcon = withDefaults(Blohon.UsersIcon, "UsersIcon");

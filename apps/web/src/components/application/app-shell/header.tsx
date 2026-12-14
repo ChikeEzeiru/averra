@@ -1,13 +1,16 @@
 "use client";
 
 import { Button as AriaButton } from "react-aria-components";
-import { Tooltip } from "@/components/base/tooltip/tooltip";
-import { BellIcon, SearchIcon, UserCircleIcon } from "@/components/icons";
+import { SearchIcon } from "@/components/icons";
 import { cx } from "@/utils/cx";
+import { AccountMenu } from "./account-menu";
+import { NotificationsPanel } from "./notifications-panel";
 
 const iconButton = cx(
     "flex size-10 shrink-0 cursor-pointer items-center justify-center overflow-clip rounded-xs p-2 text-fg-tertiary outline-focus-ring transition duration-100 ease-linear",
     "hover:bg-neutral-100 hover:text-fg-secondary focus-visible:outline-2 focus-visible:outline-offset-2",
+    // while its panel or menu is open
+    "pressed:bg-neutral-100 aria-expanded:bg-neutral-100 aria-expanded:text-fg-secondary",
 );
 
 export const Header = ({ companyName = "Company Name" }: { companyName?: string }) => (
@@ -31,16 +34,8 @@ export const Header = ({ companyName = "Company Name" }: { companyName?: string 
 
         {/* Profile & other actions */}
         <div className="flex h-full shrink-0 items-center gap-3 overflow-clip p-2">
-            <Tooltip title="Notifications" placement="bottom">
-                <AriaButton aria-label="Notifications" className={iconButton}>
-                    <BellIcon size={18} />
-                </AriaButton>
-            </Tooltip>
-            <Tooltip title="Account" placement="bottom">
-                <AriaButton aria-label="Account" className={iconButton}>
-                    <UserCircleIcon size={18} />
-                </AriaButton>
-            </Tooltip>
+            <NotificationsPanel triggerClassName={iconButton} />
+            <AccountMenu triggerClassName={iconButton} />
         </div>
     </header>
 );

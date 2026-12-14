@@ -54,7 +54,8 @@ const NavLink = ({ item, size, isCurrent }: { item: NavItem; size: "sm" | "md"; 
                 className={cx(
                     "flex shrink-0 items-center justify-center rounded-xs p-2 text-fg-tertiary outline-focus-ring transition duration-100 ease-linear",
                     "hover:bg-neutral-100 hover:text-fg-secondary focus-visible:outline-2 focus-visible:outline-offset-2",
-                    "current:bg-neutral-100 current:text-fg-primary",
+                    // Active tab: fill neutral-100 with a 1px border one step darker (neutral-200), drawn inside so the size never changes
+                    "current:bg-neutral-100 current:text-fg-primary current:ring-1 current:ring-neutral-200 current:ring-inset",
                     size === "sm" ? "size-8" : "size-10",
                 )}
             >

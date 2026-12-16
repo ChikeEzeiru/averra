@@ -27,6 +27,7 @@ const withDefaults = (Icon: AppIcon, name: string): AppIcon => {
 export const ArrowRightIcon = withDefaults(Blohon.ArrowRightIcon, "ArrowRightIcon");
 export const BellIcon = withDefaults(Blohon.BellIcon, "BellIcon");
 export const BuildingIcon = withDefaults(Blohon.BuildingIcon, "BuildingIcon");
+export const ChevronRightIcon = withDefaults(Blohon.ChevronRightIcon, "ChevronRightIcon");
 export const CreditCardIcon = withDefaults(Blohon.CreditCardIcon, "CreditCardIcon");
 export const EyeIcon = withDefaults(Blohon.EyeIcon, "EyeIcon");
 export const EyeOffIcon = withDefaults(Blohon.EyeOffIcon, "EyeOffIcon");
@@ -40,6 +41,7 @@ export const PackageIcon = withDefaults(Blohon.PackageIcon, "PackageIcon");
 export const ReceiptCheckIcon = withDefaults(Blohon.ReceiptCheckIcon, "ReceiptCheckIcon");
 export const SearchIcon = withDefaults(Blohon.SearchIcon, "SearchIcon");
 export const SettingsIcon = withDefaults(Blohon.SettingsIcon, "SettingsIcon");
+export const SidebarLeftIcon = withDefaults(Blohon.SidebarLeftIcon, "SidebarLeftIcon");
 export const ToolIcon = withDefaults(Blohon.ToolIcon, "ToolIcon");
 export const UserCircleIcon = withDefaults(Blohon.UserCircleIcon, "UserCircleIcon");
 export const UserIcon = withDefaults(Blohon.UserIcon, "UserIcon");

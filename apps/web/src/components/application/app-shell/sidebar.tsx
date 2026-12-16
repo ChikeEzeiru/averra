@@ -3,38 +3,10 @@
 import { usePathname } from "next/navigation";
 import { Link } from "react-aria-components";
 import { Tooltip } from "@/components/base/tooltip/tooltip";
-import type { AppIcon } from "@/components/icons";
-import {
-    CreditCardIcon,
-    FileIcon,
-    HomeIcon,
-    MapIcon,
-    PackageIcon,
-    ReceiptCheckIcon,
-    SettingsIcon,
-    ToolIcon,
-    UsersIcon,
-} from "@/components/icons";
-import { AverraLogomark } from "@/components/foundations/averra-logomark";
 import { cx } from "@/utils/cx";
-
-type NavItem = { label: string; href: string; icon: AppIcon };
-
-// Labels other than "Customers" are not named in the design yet — adjust as routes land.
-const primaryNav: NavItem[] = [
-    { label: "Home", href: "/", icon: HomeIcon },
-    { label: "Customers", href: "/customers", icon: UsersIcon },
-    { label: "Map", href: "/map", icon: MapIcon },
-    { label: "Orders", href: "/orders", icon: ReceiptCheckIcon },
-    { label: "Inventory", href: "/inventory", icon: PackageIcon },
-    { label: "Payments", href: "/payments", icon: CreditCardIcon },
-    { label: "Reports", href: "/reports", icon: FileIcon },
-];
-
-const secondaryNav: NavItem[] = [
-    { label: "Settings", href: "/settings", icon: SettingsIcon },
-    { label: "Tools", href: "/tools", icon: ToolIcon },
-];
+import { RAIL_PRIMARY as primaryNav, RAIL_SECONDARY as secondaryNav, type RailModule as NavItem } from "./rail-modules";
+import { matchesRoute, sectionByHref } from "./sidebar-sections";
+import { useSidebar } from "./sidebar-state";
 
 // Zero-height in the layout (as in Figma); the 1px line draws just above its slot.
 const Divider = () => (
@@ -45,10 +17,18 @@ const Divider = () => (
 
 const NavLink = ({ item, size, isCurrent }: { item: NavItem; size: "sm" | "md"; isCurrent: boolean }) => {
     const Icon = item.icon;
+    const { collapsed, showPreview, hidePreview, landingFor } = useSidebar();
+    const hasDrawer = !!sectionByHref(item.href);
+    // A tab with a drawer opens one of its items: the last one visited there, else the first.
+    const href = hasDrawer ? landingFor(item.href) : item.href;
+    // While collapsed, hovering a tab that has a drawer previews it (and the preview replaces the tooltip).
+    const previews = collapsed && hasDrawer;
     return (
-        <Tooltip title={item.label} placement="right">
+        <Tooltip title={item.label} placement="right" isDisabled={previews}>
             <Link
-                href={item.href}
+                href={href}
+                onHoverStart={previews ? () => showPreview(item.href) : undefined}
+                onHoverEnd={previews ? hidePreview : undefined}
                 aria-label={item.label}
                 aria-current={isCurrent ? "page" : undefined}
                 className={cx(
@@ -67,13 +47,18 @@ const NavLink = ({ item, size, isCurrent }: { item: NavItem; size: "sm" | "md"; 
 
 export const Sidebar = () => {
     const pathname = usePathname();
-    const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+    // A tab is current on its own page and on its section's item pages (Overview's live under /overview).
+    const isCurrent = (href: string) => {
+        const section = sectionByHref(href);
+        return matchesRoute(href, pathname) || (!!section && matchesRoute(section.base, pathname));
+    };
 
     return (
-        <aside className="fixed inset-y-0 left-0 flex w-16 flex-col justify-between overflow-clip px-3 py-2">
+        <aside className="sticky top-0 flex h-dvh w-16 shrink-0 flex-col justify-between overflow-clip px-3 py-2">
             <div className="flex w-full flex-col items-center gap-3">
                 <div className="flex w-full flex-col items-start overflow-clip px-2 py-3">
-                    <AverraLogomark />
+                    {/* Figma "Frame 24": Logo II filling a 24px frame (21 × 20 mark) */}
+                    <img src="/brand/logo-mark-rail.svg" alt="Averra" width={24} height={24} className="block size-6 shrink-0" />
                 </div>
                 <Divider />
                 <nav aria-label="Primary" className="flex w-full flex-col items-center gap-4 overflow-clip py-1.5">

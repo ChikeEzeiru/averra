@@ -1,0 +1,12 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { LAST_ITEMS_COOKIE, parseLastItems, sectionLanding } from "./sidebar-cookie";
+
+/**
+ * A section's bare URL (e.g. /customers) has no page of its own: it opens the item the person
+ * last visited there, else the section's first item.
+ */
+export async function redirectToSectionLanding(sectionHref: string): Promise<never> {
+    const lastItems = parseLastItems((await cookies()).get(LAST_ITEMS_COOKIE)?.value);
+    redirect(sectionLanding(sectionHref, lastItems));
+}

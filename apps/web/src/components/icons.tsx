@@ -28,6 +28,7 @@ export const ArrowRightIcon = withDefaults(Blohon.ArrowRightIcon, "ArrowRightIco
 export const BellIcon = withDefaults(Blohon.BellIcon, "BellIcon");
 export const BuildingIcon = withDefaults(Blohon.BuildingIcon, "BuildingIcon");
 export const ChevronRightIcon = withDefaults(Blohon.ChevronRightIcon, "ChevronRightIcon");
+export const ChevronsLeftIcon = withDefaults(Blohon.ChevronsLeftIcon, "ChevronsLeftIcon");
 export const CreditCardIcon = withDefaults(Blohon.CreditCardIcon, "CreditCardIcon");
 export const EyeIcon = withDefaults(Blohon.EyeIcon, "EyeIcon");
 export const EyeOffIcon = withDefaults(Blohon.EyeOffIcon, "EyeOffIcon");

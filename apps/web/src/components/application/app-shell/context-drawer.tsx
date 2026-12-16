@@ -1,11 +1,13 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
 import { Button as AriaButton, Link as AriaLink } from "react-aria-components";
 import { Tooltip } from "@/components/base/tooltip/tooltip";
-import { SidebarLeftIcon } from "@/components/icons";
+import { ChevronsLeftIcon, SidebarLeftIcon } from "@/components/icons";
 import { cx } from "@/utils/cx";
 import { sectionByHref, sectionForPath, type SidebarSection } from "./sidebar-sections";
+import { useAriaKeyshortcuts, useShortcutLabel } from "./shortcuts";
 import { useSidebar } from "./sidebar-state";
 
 export const DRAWER_ID = "context-drawer";
@@ -21,23 +23,25 @@ export const DRAWER_ID = "context-drawer";
 const DrawerPanel = ({ section, mode }: { section: SidebarSection; mode: "inline" | "preview" }) => {
     const pathname = usePathname();
     const { collapsed, setCollapsed, closePreview } = useSidebar();
-    const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-    const shortcut = isMac ? "⌘\\" : "Ctrl+\\";
+    const shortcut = useShortcutLabel("\\");
+    const toggleRef = useRef<HTMLButtonElement>(null);
+    useAriaKeyshortcuts(toggleRef, shortcut.aria);
 
     return (
         <>
             <div className="flex h-12 shrink-0 items-center justify-between gap-5 p-2">
                 <h2 className="text-sm font-semibold whitespace-nowrap text-neutral-900">{section.title}</h2>
-                <Tooltip title={`${collapsed ? "Keep sidebar open" : "Collapse sidebar"} (${shortcut})`} placement="bottom">
+                <Tooltip title={`${collapsed ? "Keep sidebar open" : "Collapse sidebar"} (${shortcut.text})`} placement="bottom">
                     <AriaButton
                         aria-label={collapsed ? "Keep sidebar open" : "Collapse sidebar"}
                         aria-expanded={!collapsed}
                         aria-controls={DRAWER_ID}
-                        aria-keyshortcuts={isMac ? "Meta+\\" : "Control+\\"}
+                        ref={toggleRef}
                         onPress={() => setCollapsed(!collapsed)}
                         className="-my-1 -mr-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xs text-fg-tertiary outline-focus-ring transition duration-100 ease-linear hover:bg-neutral-100 hover:text-fg-secondary focus-visible:outline-2"
                     >
-                        <SidebarLeftIcon size={18} />
+                        {/* Collapse tucks the drawer back into the rail (« ); keep-open docks the panel. */}
+                        {collapsed ? <SidebarLeftIcon size={18} /> : <ChevronsLeftIcon size={18} />}
                     </AriaButton>
                 </Tooltip>
             </div>
@@ -82,37 +86,92 @@ const DrawerPanel = ({ section, mode }: { section: SidebarSection; mode: "inline
     );
 };
 
+/** Easing shared by the drawer's motion: quick start, gentle settle (an "emphasized decelerate" curve). */
+const EASE = "ease-[cubic-bezier(0.2,0,0,1)]";
+
 /**
- * Expanded sidebar beside the icon rail.
- * - Open (default): the current section's drawer sits inline, taking 240px.
- * - Collapsed: nothing inline; hovering a rail tab previews that section's drawer over the page.
+ * Expanded sidebar beside the icon rail. Its motion comes from the rail's edge:
+ * - Open (default): the current section's drawer sits inline. Opening / collapsing animates its
+ *   width between 0 and 240px, so the drawer is revealed out of the rail and the page eases over.
+ * - Collapsed: nothing inline; hovering a rail tab unveils that section's drawer over the page,
+ *   wiping in from the rail's edge (and back out when it closes).
  * Sections without a drawer (Settings, Notifications, …) show nothing either way.
+ * With reduced motion, every change is instant.
  */
 export const ContextDrawer = () => {
     const pathname = usePathname();
     const { collapsed, preview, keepPreview, hidePreview } = useSidebar();
     const current = sectionForPath(pathname);
+    const previewed = collapsed && preview ? sectionByHref(preview) : null;
 
-    if (!collapsed) {
-        if (!current) return null;
-        return (
-            <nav id={DRAWER_ID} aria-label={current.title} className="flex h-dvh w-60 shrink-0 flex-col gap-3 overflow-clip px-3 py-2">
-                <DrawerPanel section={current} mode="inline" />
-            </nav>
-        );
+    // Keep showing the last section while a drawer animates closed, so it doesn't empty out mid-motion.
+    const [lastInline, setLastInline] = useState(current);
+    if (current && current !== lastInline) setLastInline(current);
+    const [lastPreview, setLastPreview] = useState(previewed);
+    if (previewed && previewed !== lastPreview) setLastPreview(previewed);
+
+    // Pinning from the hover preview: the drawer is already on screen, so the inline drawer takes its place
+    // at full width at once instead of replaying the open from the rail. `wasPreviewOpen` is the preview's
+    // state on the previous render (pinning clears the preview in the same update that un-collapses).
+    const [wasPreviewOpen, setWasPreviewOpen] = useState(false);
+    const [prevCollapsed, setPrevCollapsed] = useState(collapsed);
+    const [snap, setSnap] = useState(false);
+    if (collapsed !== prevCollapsed) {
+        setPrevCollapsed(collapsed);
+        setSnap(!collapsed && wasPreviewOpen);
     }
+    if (!!previewed !== wasPreviewOpen) setWasPreviewOpen(!!previewed);
 
-    const previewed = preview ? sectionByHref(preview) : null;
-    if (!previewed) return null;
+    const inlineOpen = !collapsed && !!current;
+    const inlineSection = current ?? lastInline;
+    const previewOpen = !!previewed;
+    const previewSection = previewed ?? lastPreview;
+
     return (
-        <nav
-            id={DRAWER_ID}
-            aria-label={previewed.title}
-            onMouseEnter={keepPreview}
-            onMouseLeave={hidePreview}
-            className="fixed inset-y-0 left-16 z-40 flex w-60 flex-col gap-3 overflow-clip bg-neutral-50 px-3 py-2 shadow-lg ring-1 ring-neutral-200"
-        >
-            <DrawerPanel section={previewed} mode="preview" />
-        </nav>
+        <>
+            {/* Inline drawer: width animates 0 ↔ 240px; contents stay 240 wide and are revealed from the rail's edge. */}
+            <div
+                className={cx(
+                    "h-dvh shrink-0 overflow-hidden transition-[width] duration-200 motion-reduce:transition-none",
+                    EASE,
+                    snap && "transition-none",
+                    inlineOpen ? "w-60" : "w-0",
+                )}
+            >
+                {inlineSection && (
+                    <nav
+                        id={inlineOpen ? DRAWER_ID : undefined}
+                        aria-label={inlineSection.title}
+                        inert={!inlineOpen}
+                        className="flex h-full w-60 flex-col gap-3 overflow-clip px-3 py-2"
+                    >
+                        <DrawerPanel section={inlineSection} mode="inline" />
+                    </nav>
+                )}
+            </div>
+
+            {/* Preview while collapsed: floats over the page, wiping in from the rail's edge.
+                No border on the rail side; a 1px border on the right separates it from the page. No shadow. */}
+            {collapsed && previewSection && (
+                <nav
+                    id={previewOpen ? DRAWER_ID : undefined}
+                    aria-label={previewSection.title}
+                    inert={!previewOpen}
+                    onMouseEnter={keepPreview}
+                    onMouseLeave={hidePreview}
+                    className={cx(
+                        "fixed inset-y-0 left-16 z-40 flex w-60 flex-col gap-3 overflow-clip bg-neutral-50 px-3 py-2",
+                        "border-r border-neutral-200",
+                        "transition-[clip-path,opacity,translate] motion-reduce:transition-none",
+                        EASE,
+                        previewOpen
+                            ? "pointer-events-auto translate-x-0 opacity-100 duration-200 [clip-path:inset(0)]"
+                            : "pointer-events-none -translate-x-2 opacity-0 duration-150 [clip-path:inset(0_100%_0_0)]",
+                    )}
+                >
+                    <DrawerPanel section={previewSection} mode="preview" />
+                </nav>
+            )}
+        </>
     );
 };

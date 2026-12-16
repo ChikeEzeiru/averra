@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { LAST_ITEMS_COOKIE, type LastItems, sectionLanding, serializeLastItems, SIDEBAR_COOKIE } from "./sidebar-cookie";
 import { isItemOf, sectionForPath } from "./sidebar-sections";
+import { useShortcut } from "./shortcuts";
 
 /** With no saved choice, windows narrower than this start collapsed. */
 const NARROW_BREAKPOINT = 1200;
@@ -75,7 +76,11 @@ export const SidebarProvider = ({
 }) => {
     // The person's saved choice (null until they make one). Without one, the window width decides.
     const [choice, setChoice] = useState<boolean | null>(initialCollapsed);
-    const isNarrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW_QUERY).matches, () => false);
+    const isNarrow = useSyncExternalStore(
+        subscribeNarrow,
+        () => window.matchMedia(NARROW_QUERY).matches,
+        () => false,
+    );
     const collapsed = choice ?? isNarrow;
     const [preview, setPreview] = useState<string | null>(null);
     const openTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -95,18 +100,8 @@ export const SidebarProvider = ({
 
     const toggle = useCallback(() => setCollapsed(!collapsed), [setCollapsed, collapsed]);
 
-    // ⌘\ (Mac) or Ctrl+\ toggles the drawer from anywhere.
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            // Match the character or the physical key, so non-US layouts work too.
-            if ((e.key === "\\" || e.code === "Backslash") && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) {
-                e.preventDefault();
-                toggle();
-            }
-        };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
-    }, [toggle]);
+    // ⌘\ (Mac) or Ctrl+\ (Windows / Linux) toggles the drawer from anywhere.
+    useShortcut("\\", "Backslash", toggle);
 
     useEffect(() => clearTimers, []);
 

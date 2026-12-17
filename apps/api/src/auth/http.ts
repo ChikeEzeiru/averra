@@ -1,0 +1,31 @@
+import type { Context } from "hono";
+import type { AuthEnv } from "./auth";
+
+/** Bindings the account routes use. */
+export type AccountEnv = { Bindings: AuthEnv & { PERSONAL_EMAIL_ALLOWLIST?: string } };
+
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** `{ error: { code, message, field? } }`, the one error shape the web app reads. */
+export const fail = (c: Context, status: 400 | 401 | 403 | 404 | 409 | 410, code: string, message: string, field?: string) =>
+    c.json({ error: { code, message, ...(field ? { field } : {}) } }, status);
+
+/** A request body as loose key/values; a missing or broken body reads as empty. */
+export const readBody = (c: Context) => c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+
+/** Forward only what Better Auth needs to judge a request: origin, cookies, client details. */
+export function forwardHeaders(from: Headers) {
+    const headers = new Headers({ "content-type": "application/json" });
+    for (const name of ["origin", "cookie", "user-agent", "x-forwarded-for", "cf-connecting-ip"]) {
+        const value = from.get(name);
+        if (value) headers.set(name, value);
+    }
+    return headers;
+}
+
+/** Pass Better Auth's cookies on but not its body, which repeats the session token outside the httpOnly cookie. */
+export function cookiesOnly(response: Response) {
+    const headers = new Headers({ "content-type": "application/json" });
+    for (const cookie of response.headers.getSetCookie()) headers.append("set-cookie", cookie);
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+}

@@ -20,6 +20,13 @@ export const primaryButton = cx(
     "outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
 );
 
+/** White button with a neutral ring, for secondary actions next to a primary one. */
+export const secondaryButton = cx(
+    "relative flex cursor-pointer items-center justify-center gap-1 rounded-xs bg-white px-3 py-2 text-sm font-semibold text-neutral-800",
+    "shadow-[0_1px_1px_rgb(0_0_0/0.05)] ring-1 ring-neutral-200 ring-inset transition duration-100 ease-linear hover:bg-neutral-50",
+    "outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+);
+
 type AuthFieldProps = Omit<AriaTextFieldProps, "children"> & {
     label: string;
     placeholder?: string;

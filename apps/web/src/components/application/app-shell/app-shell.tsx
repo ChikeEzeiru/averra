@@ -37,8 +37,10 @@ export const AppShell = ({
         <ContextDrawer />
         <div className="min-w-0 flex-1 py-2 pr-2">
           <div className="flex h-[calc(100dvh-1rem)] flex-col overflow-clip rounded-xs bg-white">
-            {account.workspace.mode === "sandbox" && <SandboxBanner />}
             <Header account={account} />
+            {account.workspace.mode === "sandbox" && (
+              <SandboxBanner status="not_requested" />
+            )}
             <main className="min-h-px w-full flex-1 overflow-y-auto">
               {children}
             </main>

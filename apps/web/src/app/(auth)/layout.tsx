@@ -1,8 +1,6 @@
-import { redirect } from "next/navigation";
 import { LogoWireframe } from "@/components/application/auth/logo-wireframe";
 import { AverraLogo } from "@/components/foundations/averra-logo";
 import { AverraLogomark } from "@/components/foundations/averra-logomark";
-import { getAccount } from "@/lib/session";
 
 /**
  * Shared shell for /login and /signup. Because it's a layout, switching between the two
@@ -17,10 +15,7 @@ import { getAccount } from "@/lib/session";
  *   no card (single column), form side padding 0/4.
  * Both: form content has a further 8px inset.
  */
-export default async function AuthLayout({ children }: LayoutProps<"/">) {
-    // Already signed in: straight to the app.
-    if (await getAccount()) redirect("/");
-
+export default function AuthLayout({ children }: LayoutProps<"/">) {
     return (
         <div className="flex min-h-dvh w-[round(down,100%,2px)] flex-col items-center bg-white px-4 pt-6 pb-4 split:min-h-[round(down,max(720px,100dvh),2px)] split:bg-neutral-50 split:px-6 split:py-8">
             <div className="flex w-full max-w-[560px] flex-1 flex-col split:max-w-[1392px] split:justify-center">

@@ -1,11 +1,50 @@
+import Link from "next/link";
+import { InfoIcon } from "@/components/icons";
+import { cx } from "@/utils/cx";
+
+/** Where a sandbox workspace stands with the Averra team. Rejected and approved come with the review flow. */
+export type AccessStatus = "not_requested" | "under_review" | "needs_info";
+
+/** The page for requesting, checking and updating full access. */
+export const ACCESS_HREF = "/settings/access";
+
 /**
- * Shown across the top of the app while the workspace is in sandbox mode (not yet approved by the
- * Averra team). Like Stripe's test-mode strip: always visible, so nobody mistakes demo data for real.
- * The "Request full access" action is added with the request form.
+ * Figma "App Shell - With warning toast" (245:13154) and "With info toast" (247:13552).
+ * Warning tone while the workspace is waiting on the customer or the review; info tone when the
+ * Averra team has asked for more details.
  */
-export const SandboxBanner = () => (
-    <div role="status" className="flex shrink-0 items-center justify-center gap-2 bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-900">
-        <span className="rounded-xs bg-amber-200 px-1.5 py-px font-semibold tracking-wide uppercase">Sandbox</span>
-        <span>You&rsquo;re exploring Averra with demo data. Your live workspace opens once the Averra team approves your company.</span>
-    </div>
-);
+const STATES: Record<AccessStatus, { tone: "warning" | "info"; message: string; action: string }> = {
+    not_requested: { tone: "warning", message: "SANDBOX: You are viewing demo data.", action: "Request Full Access" },
+    under_review: {
+        tone: "warning",
+        message: "SANDBOX: We're reviewing your request. Expect a reply within 24–48 business hours.",
+        action: "View Request",
+    },
+    needs_info: { tone: "info", message: "SANDBOX: The Averra team needs a few more details to approve your workspace.", action: "Update Request" },
+};
+
+const TONES = {
+    warning: { strip: "border-warning-200 bg-warning-50 text-warning-600", icon: "text-warning-500" },
+    info: { strip: "border-info-200 bg-info-50 text-info-600", icon: "text-info-500" },
+};
+
+/** Strip under the header while the workspace is in sandbox mode, so demo data is never mistaken for real. */
+export const SandboxBanner = ({ status }: { status: AccessStatus }) => {
+    const { tone, message, action } = STATES[status];
+    const style = TONES[tone];
+    return (
+        <div role="status" className={cx("flex w-full shrink-0 items-center justify-center gap-4 border-b p-2 text-xs", style.strip)}>
+            <p className="flex items-center gap-2">
+                {/* Blohon "info", filled */}
+                <InfoIcon variant="fill" size={16} className={cx("shrink-0", style.icon)} />
+                {message}
+            </p>
+            <Link
+                href={ACCESS_HREF}
+                className="shrink-0 rounded-xs font-medium tracking-[-0.24px] underline underline-offset-2 outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+                {action}
+            </Link>
+        </div>
+    );
+};

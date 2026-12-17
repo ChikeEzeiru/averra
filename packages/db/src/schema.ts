@@ -111,6 +111,38 @@ export const verifications = pgTable(
 );
 
 // ---------------------------------------------------------------------------
+// Invitations: the only way anyone but a workspace's first admin gets an account
+// ---------------------------------------------------------------------------
+
+export const invitations = pgTable(
+    "invitations",
+    {
+        id: uuid("id").primaryKey().defaultRandom(),
+        workspaceId: uuid("workspace_id")
+            .notNull()
+            .references(() => workspaces.id, { onDelete: "cascade" }),
+        email: text("email").notNull(),
+        name: text("name").notNull(),
+        role: userRole("role").notNull(),
+        invitedById: text("invited_by_id").references(() => users.id, { onDelete: "set null" }),
+        /** SHA-256 of the token in the invite link; the token itself is only ever in the email. */
+        tokenHash: text("token_hash").notNull().unique(),
+        expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+        acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+        revokedAt: timestamp("revoked_at", { withTimezone: true }),
+        createdAt: createdAt(),
+        updatedAt: updatedAt(),
+    },
+    (t) => [
+        index("invitations_workspace_id_idx").on(t.workspaceId),
+        // One open invite per address at a time
+        uniqueIndex("invitations_open_email_key")
+            .on(sql`lower(${t.email})`)
+            .where(sql`${t.acceptedAt} is null and ${t.revokedAt} is null`),
+    ],
+);
+
+// ---------------------------------------------------------------------------
 // Files: metadata for objects stored in Cloudflare R2 (the bytes live in R2, not Postgres)
 // ---------------------------------------------------------------------------
 
@@ -126,4 +158,5 @@ export const files = pgTable("files", {
 export type Workspace = typeof workspaces.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type UserRole = (typeof userRole.enumValues)[number];
+export type Invitation = typeof invitations.$inferSelect;
 export type FileRecord = typeof files.$inferSelect;

@@ -81,3 +81,27 @@ export function slugFromCompany(company: string) {
 }
 
 export const normalizeSlug = (slug: string) => slug.trim().toLowerCase();
+
+// ---------------------------------------------------------------------------
+// Roles and invitations
+// ---------------------------------------------------------------------------
+
+export const ROLES = ["admin", "manager", "sales_rep", "distributor"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const ROLE_LABELS: Record<Role, string> = {
+    admin: "Admin",
+    manager: "Manager",
+    sales_rep: "Sales rep",
+    distributor: "Distributor",
+};
+
+/**
+ * Before the Averra team approves a workspace, only its first admin and one other admin they
+ * invite can use it. Everyone else is invited once the workspace is live.
+ */
+export const SANDBOX_MEMBER_LIMIT = 2;
+export const SANDBOX_ROLES: readonly Role[] = ["admin"];
+
+/** How long an invite link works. */
+export const INVITE_DAYS = 7;

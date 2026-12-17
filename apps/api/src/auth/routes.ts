@@ -1,35 +1,10 @@
 import { and, createDb, eq, like, or, sql, users, workspaces } from "@averra/db";
 import { Hono } from "hono";
-import type { Context } from "hono";
 import { isPersonalEmail, normalizeEmail, normalizeSlug, PASSWORD_MAX, PASSWORD_MIN, slugFromCompany, usernameFromName, usernameProblem } from "../rules";
 import { createAuth } from "./auth";
-import type { AuthEnv } from "./auth";
 import { alreadyRegisteredEmail, sendEmail } from "./email";
-
-type Env = { Bindings: AuthEnv & { PERSONAL_EMAIL_ALLOWLIST?: string } };
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-/** `{ error: { code, message, field? } }`, the one error shape the web app reads. */
-const fail = (c: Context, status: 400 | 401 | 403 | 404 | 409, code: string, message: string, field?: string) =>
-    c.json({ error: { code, message, ...(field ? { field } : {}) } }, status);
-
-/** Forward only what Better Auth needs to judge a request: origin, cookies, client details. */
-function forwardHeaders(from: Headers) {
-    const headers = new Headers({ "content-type": "application/json" });
-    for (const name of ["origin", "cookie", "user-agent", "x-forwarded-for", "cf-connecting-ip"]) {
-        const value = from.get(name);
-        if (value) headers.set(name, value);
-    }
-    return headers;
-}
-
-/** Pass Better Auth's cookies on but not its body, which repeats the session token outside the httpOnly cookie. */
-function cookiesOnly(response: Response) {
-    const headers = new Headers({ "content-type": "application/json" });
-    for (const cookie of response.headers.getSetCookie()) headers.append("set-cookie", cookie);
-    return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
-}
+import { cookiesOnly, EMAIL_PATTERN, fail, forwardHeaders, readBody } from "./http";
+import type { AccountEnv } from "./http";
 
 /** "lafarge", or "lafarge-2" if that's taken, and so on. */
 async function uniqueSlug(db: ReturnType<typeof createDb>, base: string) {
@@ -51,7 +26,7 @@ function initialUsername(name: string, email: string) {
     return `user${crypto.getRandomValues(new Uint32Array(1))[0]! % 100000}`;
 }
 
-export const authRoutes = new Hono<Env>()
+export const authRoutes = new Hono<AccountEnv>()
     // Better Auth's own sign-up and code sign-in are off: accounts belong to workspaces (see below),
     // and every sign-in needs the password.
     .post("/api/auth/sign-up/email", (c) => c.notFound())
@@ -64,7 +39,7 @@ export const authRoutes = new Hono<Env>()
      * owner gets an email about the attempt instead.
      */
     .post("/api/signup", async (c) => {
-        const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+        const body = await readBody(c);
         const company = String(body.company ?? "").trim();
         const name = String(body.name ?? "").trim().replace(/\s+/g, " ");
         const email = normalizeEmail(String(body.email ?? ""));
@@ -111,7 +86,7 @@ export const authRoutes = new Hono<Env>()
      * rate limits and the unverified-email rule behave the same.
      */
     .post("/api/sign-in", async (c) => {
-        const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+        const body = await readBody(c);
         const identifier = String(body.identifier ?? "").trim();
         const password = String(body.password ?? "");
         if (!identifier) return fail(c, 400, "identifier_required", "You've not entered your email or username", "identifier");
@@ -149,7 +124,7 @@ export const authRoutes = new Hono<Env>()
 
     /** Confirm an email with its 6-digit code; signs the person in. */
     .post("/api/verify-email", async (c) => {
-        const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+        const body = await readBody(c);
         const email = normalizeEmail(String(body.email ?? ""));
         const otp = String(body.code ?? "").replace(/\D/g, "");
         if (otp.length !== 6) return fail(c, 400, "code_invalid", "Enter the 6-digit code from the email", "code");
@@ -169,7 +144,7 @@ export const authRoutes = new Hono<Env>()
 
     /** Send a fresh verification code. Always answers ok, so it can't reveal who has an account. */
     .post("/api/resend-code", async (c) => {
-        const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+        const body = await readBody(c);
         const email = normalizeEmail(String(body.email ?? ""));
         if (EMAIL_PATTERN.test(email)) {
             const request = new Request(new URL("/api/auth/email-otp/send-verification-otp", c.env.BETTER_AUTH_URL), {

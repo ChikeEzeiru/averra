@@ -12,4 +12,4 @@ export * from "./schema";
 
 // Query helpers, re-exported so apps use this package's copy of drizzle-orm (a second copy,
 // pulled in by another dependency, has incompatible types).
-export { and, asc, desc, eq, inArray, isNull, like, or, sql } from "drizzle-orm";
+export { and, asc, desc, eq, gt, inArray, isNull, like, lt, or, sql } from "drizzle-orm";

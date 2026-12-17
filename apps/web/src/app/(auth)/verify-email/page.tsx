@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirectIfSignedIn } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { AuthIntro } from "@/components/application/auth/auth-ui";
 import { LegalNote } from "@/components/application/auth/legal-note";
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function VerifyEmailPage({ searchParams }: PageProps<"/verify-email">) {
+    await redirectIfSignedIn();
     const { email } = await searchParams;
     if (typeof email !== "string" || !email.includes("@")) redirect("/signup");
 

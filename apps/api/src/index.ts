@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { createDb, eq, files } from "@averra/db";
+import { inviteRoutes } from "./auth/invites";
 import { authRoutes } from "./auth/routes";
 import type { AuthEnv } from "./auth/auth";
 
@@ -18,6 +19,7 @@ const app = new Hono<AppEnv>()
 
   // ---- Accounts: sign-up, sign-in, sessions ----
   .route("/", authRoutes)
+  .route("/", inviteRoutes)
 
   // ---- R2 ----
   .put("/files/:key{.+}", async (c) => {

@@ -52,5 +52,5 @@ export function useValidatedFields<K extends string>(rules: Record<K, Rule>) {
         inputs.current[key]?.focus();
     };
 
-    return { values, field, validateAll, showError };
+    return { values, field, validateAll, showError, setError };
 }

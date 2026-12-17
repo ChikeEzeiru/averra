@@ -4,6 +4,7 @@ import type { ReactNode, Ref } from "react";
 import { FieldError as AriaFieldError, Input as AriaInput, Label as AriaLabel, Text as AriaText, TextField as AriaTextField } from "react-aria-components";
 import type { TextFieldProps as AriaTextFieldProps } from "react-aria-components";
 import type { AppIcon } from "@/components/icons";
+import { EyeIcon, EyeOffIcon } from "@/components/icons";
 import { cx } from "@/utils/cx";
 
 /**
@@ -38,12 +39,7 @@ type AuthFieldProps = Omit<AriaTextFieldProps, "children"> & {
  * Validation is driven by the form (`error`); the browser's own required-field bubbles are off.
  */
 export const AuthField = ({ label, placeholder, icon: Icon, trailing, className, error, hint, inputRef, ...props }: AuthFieldProps) => (
-    <AriaTextField
-        {...props}
-        isInvalid={!!error}
-        validationBehavior="aria"
-        className={cx("group flex w-full flex-col gap-1", className as string)}
-    >
+    <AriaTextField {...props} isInvalid={!!error} validationBehavior="aria" className={cx("group flex w-full flex-col gap-1", className as string)}>
         <div className="flex items-center justify-between gap-2">
             <AriaLabel className="text-xs text-neutral-800">{label}</AriaLabel>
             {hint && (
@@ -55,7 +51,9 @@ export const AuthField = ({ label, placeholder, icon: Icon, trailing, className,
         <div
             className={cx(
                 "flex h-9 w-full items-center gap-2 rounded-xs bg-white pl-3 shadow-[0_1px_1px_rgb(0_0_0/0.05)] ring-1 transition duration-100 ease-linear ring-inset",
-                error ? "ring-danger-500 focus-within:ring-2 focus-within:ring-danger-500" : "ring-neutral-200 focus-within:ring-2 focus-within:ring-graphite-500",
+                error
+                    ? "ring-danger-500 focus-within:ring-2 focus-within:ring-danger-500"
+                    : "ring-neutral-200 focus-within:ring-2 focus-within:ring-graphite-500",
                 trailing ? "pr-1" : "pr-3",
             )}
         >
@@ -78,3 +76,31 @@ export const AuthIntro = ({ title, children }: { title: string; children: ReactN
         <div className="flex flex-col gap-5 text-sm text-neutral-700">{children}</div>
     </div>
 );
+
+/** A message about the whole form (e.g. no connection), announced to screen readers. */
+export const FormError = ({ message }: { message: string | null }) => (
+    <p role="alert" className={cx("text-sm text-danger-600", !message && "sr-only")}>
+        {message}
+    </p>
+);
+
+/** Eye button inside a password field. A plain button: preventing mousedown keeps focus (and the cursor) in the input; Tab still reaches it. */
+export const PasswordToggle = ({ shown, onToggle }: { shown: boolean; onToggle: () => void }) => {
+    const Icon = shown ? EyeOffIcon : EyeIcon;
+    return (
+        <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={onToggle}
+            aria-label="Show password"
+            aria-pressed={shown}
+            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-xs text-neutral-500 outline-focus-ring transition duration-100 ease-linear hover:text-neutral-800 focus-visible:outline-2"
+        >
+            <Icon size={16} weight={1.5} />
+        </button>
+    );
+};
+
+/** Quiet text button used for secondary actions ("Change", "Resend code"). */
+export const textButton =
+    "cursor-pointer rounded-xs font-medium text-neutral-900 underline-offset-2 outline-focus-ring hover:underline focus-visible:outline-2 disabled:cursor-default disabled:text-neutral-500 disabled:no-underline";

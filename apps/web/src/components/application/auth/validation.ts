@@ -7,6 +7,8 @@
  * the browser, so leave it unset in production.
  */
 
+import { isPersonalEmail, PASSWORD_MIN } from "@averra/api/rules";
+
 export const MESSAGES = {
     companyRequired: "You've not entered your company name",
     emailRequired: "You've not entered your work email",
@@ -14,33 +16,18 @@ export const MESSAGES = {
     emailPersonal: "Use your work email, not a personal one",
     nameRequired: "You've not entered your full name",
     passwordRequired: "You've not created a password",
-    passwordShort: "Use at least 8 characters",
+    passwordShort: `Use at least ${PASSWORD_MIN} characters`,
+    identifierRequired: "You've not entered your email or username",
+    workspaceRequired: "You've not entered your workspace",
+    passwordMissing: "You've not entered your password",
+    codeRequired: "You've not entered the code",
+    codeInvalid: "Enter the 6-digit code from the email",
 } as const;
 
-export const PASSWORD_MIN = 8;
+export { PASSWORD_MIN };
 
-// Free, personal email providers (lowercase domains).
-const PERSONAL_DOMAINS = new Set([
-    "gmail.com", "googlemail.com",
-    "yahoo.com", "yahoo.co.uk", "ymail.com", "rocketmail.com",
-    "hotmail.com", "hotmail.co.uk", "outlook.com", "live.com", "msn.com",
-    "icloud.com", "me.com", "mac.com",
-    "aol.com",
-    "proton.me", "protonmail.com", "pm.me",
-    "gmx.com", "gmx.net", "mail.com",
-    "yandex.com", "yandex.ru",
-    "zohomail.com",
-    "tutanota.com", "tuta.io",
-    "hey.com",
-    "fastmail.com",
-]);
-
-const ALLOWLIST = new Set(
-    (process.env.NEXT_PUBLIC_PERSONAL_EMAIL_ALLOWLIST ?? "")
-        .split(",")
-        .map((s) => s.trim().toLowerCase())
-        .filter(Boolean),
-);
+// Same rule the API enforces (shared from @averra/api/rules).
+const ALLOWLIST = process.env.NEXT_PUBLIC_PERSONAL_EMAIL_ALLOWLIST ?? "";
 
 // Deliberately simple: something@something.tld, no spaces.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -48,6 +35,14 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const required = (message: string) => (value: string) => (value.trim() ? null : message);
 
 export const validateCompany = required(MESSAGES.companyRequired);
+export const validateIdentifier = required(MESSAGES.identifierRequired);
+export const validateWorkspace = required(MESSAGES.workspaceRequired);
+export const validateSignInPassword = (value: string) => (value ? null : MESSAGES.passwordMissing);
+export const validateCode = (value: string) => {
+    const digits = value.replace(/\D/g, "");
+    if (!digits) return MESSAGES.codeRequired;
+    return digits.length === 6 ? null : MESSAGES.codeInvalid;
+};
 export const validateName = required(MESSAGES.nameRequired);
 
 export const validateEmail = (value: string) => {
@@ -61,9 +56,7 @@ export const validateEmail = (value: string) => {
 export const validateWorkEmail = (value: string) => {
     const base = validateEmail(value);
     if (base) return base;
-    const email = value.trim().toLowerCase();
-    const domain = email.slice(email.lastIndexOf("@") + 1);
-    if (PERSONAL_DOMAINS.has(domain) && !ALLOWLIST.has(email)) return MESSAGES.emailPersonal;
+    if (isPersonalEmail(value, ALLOWLIST)) return MESSAGES.emailPersonal;
     return null;
 };
 
@@ -74,5 +67,14 @@ export const validatePassword = (value: string) => {
 };
 
 /** The "you haven't filled this in" messages. While one shows, typing anything clears it. */
-const REQUIRED_MESSAGES = new Set<string>([MESSAGES.companyRequired, MESSAGES.emailRequired, MESSAGES.nameRequired, MESSAGES.passwordRequired]);
+const REQUIRED_MESSAGES = new Set<string>([
+    MESSAGES.companyRequired,
+    MESSAGES.emailRequired,
+    MESSAGES.nameRequired,
+    MESSAGES.passwordRequired,
+    MESSAGES.identifierRequired,
+    MESSAGES.workspaceRequired,
+    MESSAGES.passwordMissing,
+    MESSAGES.codeRequired,
+]);
 export const isRequiredMessage = (message: string | null) => !!message && REQUIRED_MESSAGES.has(message);

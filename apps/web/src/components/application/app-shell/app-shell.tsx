@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import type { Account } from "@/lib/session";
 import { ContextDrawer } from "./context-drawer";
 import { Header } from "./header";
 import type { Platform } from "./platform";
+import { SandboxBanner } from "./sandbox-banner";
 import { PlatformProvider } from "./shortcuts";
 import { Sidebar } from "./sidebar";
 import type { LastItems } from "./sidebar-cookie";
@@ -13,11 +15,13 @@ import { SidebarProvider } from "./sidebar-state";
  * white body panel inset 8px on top/right/bottom — all on neutral-50.
  */
 export const AppShell = ({
+  account,
   children,
   initialCollapsed,
   initialLastItems,
   initialPlatform,
 }: {
+  account: Account;
   children: ReactNode;
   initialCollapsed: boolean | null;
   initialLastItems: LastItems;
@@ -33,7 +37,8 @@ export const AppShell = ({
         <ContextDrawer />
         <div className="min-w-0 flex-1 py-2 pr-2">
           <div className="flex h-[calc(100dvh-1rem)] flex-col overflow-clip rounded-xs bg-white">
-            <Header />
+            {account.workspace.mode === "sandbox" && <SandboxBanner />}
+            <Header account={account} />
             <main className="min-h-px w-full flex-1 overflow-y-auto">
               {children}
             </main>

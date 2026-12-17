@@ -8,3 +8,17 @@
 # It is the deployed Worker's DATABASE_URL secret, set straight from Neon without copying it anywhere:
 #   neon connection-string --project-id nameless-math-58271417 --database-name averra-prod --pooled | npx wrangler secret put DATABASE_URL
 DATABASE_URL=postgresql://USER:PASSWORD@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require
+
+# Signs session cookies. Any long random string; a different one in production:
+#   openssl rand -base64 32                       (local: paste here)
+#   openssl rand -base64 32 | npx wrangler secret put BETTER_AUTH_SECRET   (production)
+BETTER_AUTH_SECRET=
+
+# Email. Leave RESEND_API_KEY empty locally: emails (with their codes) are printed in this
+# Worker's terminal instead. In production: npx wrangler secret put RESEND_API_KEY
+RESEND_API_KEY=
+EMAIL_FROM=Averra <no-reply@mail.example.com>
+
+# Personal addresses (gmail.com, …) let through the work-email check, for testing. Comma-separated.
+# Leave empty in production.
+PERSONAL_EMAIL_ALLOWLIST=

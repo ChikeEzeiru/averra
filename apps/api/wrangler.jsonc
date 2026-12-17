@@ -12,9 +12,11 @@
     }
   ],
   "vars": {
-    "CORS_ORIGINS": "http://localhost:3000,http://localhost:8081"
+    "CORS_ORIGINS": "http://localhost:3000,http://localhost:8081",
+    // Where people reach the app; /api/* there is proxied to this Worker, so auth cookies are first-party.
+    "BETTER_AUTH_URL": "http://localhost:3000"
   },
   "observability": { "enabled": true }
-  // DATABASE_URL is a secret: put it in .dev.vars locally, and run
-  // `wrangler secret put DATABASE_URL` for production.
+  // Secrets (DATABASE_URL, BETTER_AUTH_SECRET, RESEND_API_KEY) go in .dev.vars locally and
+  // `wrangler secret put <NAME>` for production. See .dev.vars.example.
 }

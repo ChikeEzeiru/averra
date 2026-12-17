@@ -9,6 +9,10 @@ const googleSansFlex = Google_Sans_Flex({
   subsets: ["latin"],
   weight: "variable",
   display: "swap",
+  // Until the font loads (or if it can't), use the device's own UI font. Next can't size-match a
+  // fallback for this family (it has no metrics for it), so that adjustment is off.
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {

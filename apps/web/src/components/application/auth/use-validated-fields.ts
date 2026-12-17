@@ -46,5 +46,11 @@ export function useValidatedFields<K extends string>(rules: Record<K, Rule>) {
         return !first;
     };
 
-    return { values, field, validateAll };
+    /** Show an error from the server under a field, and move focus there. */
+    const showError = (key: K, message: string) => {
+        setError(key, message);
+        inputs.current[key]?.focus();
+    };
+
+    return { values, field, validateAll, showError };
 }

@@ -9,3 +9,7 @@ export function createDb(databaseUrl: string) {
 
 export type Db = ReturnType<typeof createDb>;
 export * from "./schema";
+
+// Query helpers, re-exported so apps use this package's copy of drizzle-orm (a second copy,
+// pulled in by another dependency, has incompatible types).
+export { and, asc, desc, eq, inArray, isNull, like, or, sql } from "drizzle-orm";

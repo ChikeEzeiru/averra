@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { SearchIcon } from "@/components/icons";
+import type { Account } from "@/lib/session";
 import { cx } from "@/utils/cx";
 import { AccountMenu } from "./account-menu";
 import { CommandPalette } from "./command-palette";
@@ -16,7 +17,7 @@ const iconButton = cx(
     "pressed:bg-neutral-100 aria-expanded:bg-neutral-100 aria-expanded:text-fg-secondary",
 );
 
-export const Header = ({ companyName = "Company Name" }: { companyName?: string }) => {
+export const Header = ({ account }: { account: Account }) => {
     const searchRef = useRef<HTMLButtonElement>(null);
     const searchKeys = useShortcutLabel("K");
     const [searchOpen, setSearchOpen] = useState(false);
@@ -30,7 +31,7 @@ export const Header = ({ companyName = "Company Name" }: { companyName?: string 
             <div className="flex h-full shrink-0 items-center gap-5 overflow-clip p-2">
                 {/* Company logo placeholder from the design */}
                 <div className="size-6 shrink-0 rounded-xs bg-[#d9d9d9]" aria-hidden />
-                <p className="text-sm whitespace-nowrap text-neutral-900">{companyName}</p>
+                <p className="text-sm whitespace-nowrap text-neutral-900">{account.workspace.name}</p>
             </div>
 
             {/* App-wide search: opens the command palette */}
@@ -50,7 +51,7 @@ export const Header = ({ companyName = "Company Name" }: { companyName?: string 
             {/* Profile & other actions */}
             <div className="flex h-full shrink-0 items-center gap-3 overflow-clip p-2">
                 <NotificationsPanel triggerClassName={iconButton} />
-                <AccountMenu triggerClassName={iconButton} />
+                <AccountMenu user={account.user} triggerClassName={iconButton} />
             </div>
             <CommandPalette isOpen={searchOpen} onOpenChange={setSearchOpen} />
         </header>

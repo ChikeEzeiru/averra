@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import { BuildingIcon, EyeIcon, EyeOffIcon, LockIcon, MailIcon, UserIcon } from "@/components/icons";
-import { AuthField, primaryButton } from "./auth-ui";
+import { BuildingIcon, LockIcon, MailIcon, UserIcon } from "@/components/icons";
+import { apiPost } from "@/lib/api";
+import { AuthField, FormError, PasswordToggle, primaryButton } from "./auth-ui";
 import { useValidatedFields } from "./use-validated-fields";
 import { PASSWORD_MIN, validateCompany, validateName, validatePassword, validateWorkEmail } from "./validation";
 
 export const SignUpForm = () => {
     // Order here is the order fields are checked, and which one gets focus first.
-    const { field, validateAll } = useValidatedFields({
+    const router = useRouter();
+    const { values, field, validateAll, showError } = useValidatedFields({
         company: validateCompany,
         email: validateWorkEmail,
         name: validateName,
@@ -19,21 +22,48 @@ export const SignUpForm = () => {
     });
 
     const [showPassword, setShowPassword] = useState(false);
+    const [pending, setPending] = useState(false);
+    const [formError, setFormError] = useState<string | null>(null);
 
-    const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!validateAll()) return;
+        setFormError(null);
+        if (pending || !validateAll()) return;
         setShowPassword(false); // don't leave the password on screen after submitting
-        // Auth isn't wired up yet: this is where the workspace gets created.
+        setPending(true);
+        const result = await apiPost<{ email: string }>("/api/signup", values);
+        if (result.ok) {
+            router.push(`/verify-email?email=${encodeURIComponent(result.data.email)}`);
+            return; // stay "pending" while the next page loads
+        }
+        setPending(false);
+        const { field: key, message } = result.error;
+        if (key === "company" || key === "email" || key === "name" || key === "password") showError(key, message);
+        else setFormError(message);
     };
-
-    const PasswordToggleIcon = showPassword ? EyeOffIcon : EyeIcon;
 
     return (
         <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-10">
             <div className="flex flex-col gap-4">
-                <AuthField label="Company name" name="company" placeholder="e.g. Northwind Foods" icon={BuildingIcon} isRequired autoComplete="organization" {...field("company")} />
-                <AuthField label="Your work email" name="email" type="email" placeholder="e.g. elsa@workemail.com" icon={MailIcon} isRequired autoComplete="email" {...field("email")} />
+                <AuthField
+                    label="Company name"
+                    name="company"
+                    placeholder="e.g. Northwind Foods"
+                    icon={BuildingIcon}
+                    isRequired
+                    autoComplete="organization"
+                    {...field("company")}
+                />
+                <AuthField
+                    label="Your work email"
+                    name="email"
+                    type="email"
+                    placeholder="e.g. elsa@workemail.com"
+                    icon={MailIcon}
+                    isRequired
+                    autoComplete="email"
+                    {...field("email")}
+                />
                 <AuthField label="Your full name" name="name" placeholder="e.g. Elsa Gozie" icon={UserIcon} isRequired autoComplete="name" {...field("name")} />
                 <AuthField
                     label="Create a password"
@@ -44,26 +74,15 @@ export const SignUpForm = () => {
                     isRequired
                     autoComplete="new-password"
                     hint={`at least ${PASSWORD_MIN} characters`}
-                    trailing={
-                        // A plain button: preventing mousedown keeps focus (and the cursor) in the input; Tab still reaches it.
-                        <button
-                            type="button"
-                            onMouseDown={(event) => event.preventDefault()}
-                            onClick={() => setShowPassword((shown) => !shown)}
-                            aria-label="Show password"
-                            aria-pressed={showPassword}
-                            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-xs text-neutral-500 outline-focus-ring transition duration-100 ease-linear hover:text-neutral-800 focus-visible:outline-2"
-                        >
-                            <PasswordToggleIcon size={16} weight={1.5} />
-                        </button>
-                    }
+                    trailing={<PasswordToggle shown={showPassword} onToggle={() => setShowPassword((shown) => !shown)} />}
                     {...field("password")}
                 />
             </div>
 
             <div className="flex flex-col gap-4">
-                <AriaButton type="submit" className={primaryButton}>
-                    Continue
+                <FormError message={formError} />
+                <AriaButton type="submit" isPending={pending} className={primaryButton}>
+                    {pending ? "Creating your workspace…" : "Continue"}
                 </AriaButton>
                 <p className="text-center text-sm text-neutral-600">
                     Already have a workspace?{" "}

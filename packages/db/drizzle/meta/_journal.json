@@ -8,6 +8,13 @@
       "when": 1797514085426,
       "tag": "0000_organic_mentor",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797530270590,
+      "tag": "0001_accounts_and_workspaces",
+      "breakpoints": true
     }
   ]
 }

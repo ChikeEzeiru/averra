@@ -1,6 +1,8 @@
+import { redirect } from "next/navigation";
 import { LogoWireframe } from "@/components/application/auth/logo-wireframe";
 import { AverraLogo } from "@/components/foundations/averra-logo";
 import { AverraLogomark } from "@/components/foundations/averra-logomark";
+import { getAccount } from "@/lib/session";
 
 /**
  * Shared shell for /login and /signup. Because it's a layout, switching between the two
@@ -15,7 +17,10 @@ import { AverraLogomark } from "@/components/foundations/averra-logomark";
  *   no card (single column), form side padding 0/4.
  * Both: form content has a further 8px inset.
  */
-export default function AuthLayout({ children }: LayoutProps<"/">) {
+export default async function AuthLayout({ children }: LayoutProps<"/">) {
+    // Already signed in: straight to the app.
+    if (await getAccount()) redirect("/");
+
     return (
         <div className="flex min-h-dvh w-[round(down,100%,2px)] flex-col items-center bg-white px-4 pt-6 pb-4 split:min-h-[round(down,max(720px,100dvh),2px)] split:bg-neutral-50 split:px-6 split:py-8">
             <div className="flex w-full max-w-[560px] flex-1 flex-col split:max-w-[1392px] split:justify-center">
@@ -36,8 +41,8 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
                         <AverraLogomark className="relative size-8" />
                         <figure className="relative flex w-full flex-col items-center gap-8 text-center">
                             <blockquote className="text-2xl/8 font-medium tracking-[-0.48px] text-balance text-neutral-900">
-                                &ldquo;The app helps me access accurate data, track the exact locations of sales reps, and monitor the efficiency of
-                                their daily sales.&rdquo;
+                                &ldquo;The app helps me access accurate data, track the exact locations of sales reps, and monitor the efficiency of their daily
+                                sales.&rdquo;
                             </blockquote>
                             <figcaption className="flex flex-col items-center gap-1">
                                 <span className="text-base/6 font-semibold text-neutral-700">Frederick</span>

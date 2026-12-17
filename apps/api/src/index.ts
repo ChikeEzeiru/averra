@@ -2,25 +2,22 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
-import { createDb, files, users } from "@averra/db";
-import { desc, eq } from "drizzle-orm";
+import { createDb, eq, files } from "@averra/db";
+import { authRoutes } from "./auth/routes";
+import type { AuthEnv } from "./auth/auth";
 
-type AppEnv = { Bindings: Env & { DATABASE_URL: string } };
+type AppEnv = { Bindings: Env & AuthEnv & { PERSONAL_EMAIL_ALLOWLIST?: string } };
 
 const app = new Hono<AppEnv>()
   .use(logger())
   .use("*", (c, next) =>
-    cors({ origin: c.env.CORS_ORIGINS.split(",").map((o) => o.trim()) })(c, next),
+    cors({ origin: c.env.CORS_ORIGINS.split(",").map((o) => o.trim()), credentials: true })(c, next),
   )
 
   .get("/health", (c) => c.json({ ok: true }))
 
-  // ---- Neon via Drizzle ----
-  .get("/users", async (c) => {
-    const db = createDb(c.env.DATABASE_URL);
-    const rows = await db.select().from(users).orderBy(desc(users.createdAt)).limit(50);
-    return c.json(rows);
-  })
+  // ---- Accounts: sign-up, sign-in, sessions ----
+  .route("/", authRoutes)
 
   // ---- R2 ----
   .put("/files/:key{.+}", async (c) => {

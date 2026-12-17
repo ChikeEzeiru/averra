@@ -1,68 +1,167 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import { ArrowRightIcon, MailIcon } from "@/components/icons";
+import { ArrowRightIcon, AtSignIcon, BuildingIcon, LockIcon } from "@/components/icons";
+import { apiPost } from "@/lib/api";
 import { cx } from "@/utils/cx";
-import { AuthField, primaryButton } from "./auth-ui";
+import { AuthField, FormError, PasswordToggle, primaryButton, textButton } from "./auth-ui";
 import { useValidatedFields } from "./use-validated-fields";
-import { validateEmail } from "./validation";
+import { validateIdentifier, validateSignInPassword, validateWorkspace } from "./validation";
 
-/** Monochrome Google "G" so it sits on the dark button. */
-const GoogleIcon = ({ className }: { className?: string }) => (
-    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="currentColor">
-        <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
-    </svg>
-);
+/** The workspace handle last used on this device, so people signing in by username type it once. */
+const WORKSPACE_KEY = "averra-workspace";
 
+const isEmail = (identifier: string) => identifier.includes("@");
+
+/** Only same-site paths, so a crafted ?next= link can't send people elsewhere after signing in. */
+const safeNext = (next: string | null) => (next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+
+/**
+ * Two steps, like Stripe and Linear: who you are (work email, or username), then your password.
+ * Usernames are only unique within a workspace, so signing in with one also asks for the workspace.
+ */
 export const SignInForm = () => {
-    const { field, validateAll } = useValidatedFields({ email: validateEmail });
+    const router = useRouter();
+    const next = safeNext(useSearchParams().get("next"));
+    const [step, setStep] = useState<"identify" | "password">("identify");
+    const [showPassword, setShowPassword] = useState(false);
+    const [pending, setPending] = useState(false);
+    const [formError, setFormError] = useState<string | null>(null);
 
-    const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const who = useValidatedFields({ identifier: validateIdentifier });
+    const identifier = who.values.identifier.trim();
+    const byUsername = !isEmail(identifier);
+    const secret = useValidatedFields({
+        workspace: (value: string) => (byUsername ? validateWorkspace(value) : null),
+        password: validateSignInPassword,
+    });
+
+    const onIdentify = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!validateAll()) return;
-        // Auth isn't wired up yet: this is where the sign-in email gets sent.
+        if (!who.validateAll()) return;
+        if (byUsername && !secret.values.workspace) {
+            const saved = window.localStorage.getItem(WORKSPACE_KEY);
+            if (saved) secret.field("workspace").onChange(saved);
+        }
+        setFormError(null);
+        setStep("password");
     };
 
-    return (
-        <div className="flex w-full flex-col gap-4">
-            <AriaButton className={cx(primaryButton, "w-full")}>
-                <GoogleIcon className="size-4 shrink-0" />
-                Sign in with Google
-            </AriaButton>
+    const onSignIn = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setFormError(null);
+        if (pending || !secret.validateAll()) return;
+        setShowPassword(false);
+        setPending(true);
+        const workspace = secret.values.workspace.trim().toLowerCase();
+        const result = await apiPost("/api/sign-in", { identifier, workspace: byUsername ? workspace : undefined, password: secret.values.password });
+        if (result.ok) {
+            if (byUsername) window.localStorage.setItem(WORKSPACE_KEY, workspace);
+            router.replace(next);
+            router.refresh();
+            return;
+        }
+        setPending(false);
+        const { code, field, message, email } = result.error;
+        if (code === "email_not_verified" && email) {
+            router.push(`/verify-email?email=${encodeURIComponent(email)}`);
+            return;
+        }
+        if (field === "password" || field === "workspace") secret.showError(field, message);
+        else setFormError(message);
+    };
 
-            {/* OR divider */}
-            <div className="flex items-center gap-3" aria-hidden>
-                <span className="h-px flex-1 bg-neutral-200" />
-                <span className="text-xs text-neutral-500 uppercase">or</span>
-                <span className="h-px flex-1 bg-neutral-200" />
+    const footer = (
+        <p className="text-center text-sm text-neutral-600">
+            New to Averra?{" "}
+            <Link href="/signup" className="font-medium text-neutral-900 underline-offset-2 hover:underline">
+                Create a workspace
+            </Link>
+        </p>
+    );
+
+    if (step === "identify") {
+        return (
+            <div className="flex w-full flex-col gap-4">
+                <form onSubmit={onIdentify} noValidate className="w-full">
+                    <AuthField
+                        label="Work email or username"
+                        name="identifier"
+                        placeholder="e.g. elsa@workemail.com or ElsaGozie"
+                        icon={AtSignIcon}
+                        isRequired
+                        autoFocus
+                        autoComplete="username"
+                        {...who.field("identifier")}
+                        trailing={
+                            <AriaButton type="submit" aria-label="Continue" className={cx(primaryButton, "size-7 shrink-0 p-0")}>
+                                <ArrowRightIcon size={16} weight={1.5} />
+                            </AriaButton>
+                        }
+                    />
+                </form>
+                {footer}
+            </div>
+        );
+    }
+
+    return (
+        <form onSubmit={onSignIn} noValidate className="flex w-full flex-col gap-10">
+            <div className="flex flex-col gap-4">
+                {/* Who's signing in, with a way back to step one */}
+                <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="min-w-0 truncate text-neutral-900">{identifier}</span>
+                    <button
+                        type="button"
+                        className={cx(textButton, "shrink-0")}
+                        onClick={() => {
+                            setFormError(null);
+                            setStep("identify");
+                        }}
+                    >
+                        Change
+                    </button>
+                </div>
+                {/* Hidden copy of the identifier, so password managers save the pair */}
+                <input type="text" name="username" autoComplete="username" value={identifier} readOnly hidden />
+
+                {byUsername && (
+                    <AuthField
+                        label="Workspace"
+                        name="workspace"
+                        placeholder="e.g. northwind-foods"
+                        icon={BuildingIcon}
+                        isRequired
+                        autoFocus={!secret.values.workspace}
+                        hint="from your invite email"
+                        {...secret.field("workspace")}
+                    />
+                )}
+                <AuthField
+                    label="Password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••••••"
+                    icon={LockIcon}
+                    isRequired
+                    autoFocus={!byUsername || !!secret.values.workspace}
+                    autoComplete="current-password"
+                    trailing={<PasswordToggle shown={showPassword} onToggle={() => setShowPassword((shown) => !shown)} />}
+                    {...secret.field("password")}
+                />
             </div>
 
-            <form onSubmit={onSubmit} noValidate className="w-full">
-                <AuthField
-                    label="Sign in with email"
-                    name="email"
-                    type="email"
-                    placeholder="e.g. elsa@workemail.com"
-                    icon={MailIcon}
-                    isRequired
-                    autoComplete="email"
-                    {...field("email")}
-                    trailing={
-                        <AriaButton type="submit" aria-label="Continue with email" className={cx(primaryButton, "size-7 shrink-0 p-0")}>
-                            <ArrowRightIcon size={16} weight={1.5} />
-                        </AriaButton>
-                    }
-                />
-            </form>
-
-            <p className="text-center text-sm text-neutral-600">
-                New to Averra?{" "}
-                <Link href="/signup" className="font-medium text-neutral-900 underline-offset-2 hover:underline">
-                    Create a workspace
-                </Link>
-            </p>
-        </div>
+            <div className="flex flex-col gap-4">
+                <FormError message={formError} />
+                <AriaButton type="submit" isPending={pending} className={primaryButton}>
+                    {pending ? "Logging in…" : "Log in"}
+                </AriaButton>
+                {footer}
+            </div>
+        </form>
     );
 };

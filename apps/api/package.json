@@ -13,10 +13,14 @@
   },
   "dependencies": {
     "@averra/db": "workspace:*",
-    "hono": "^4.10.0",
-    "drizzle-orm": "^0.45.0"
+    "better-auth": "1.7.30",
+    "hono": "^4.10.0"
   },
   "devDependencies": {
     "wrangler": "^4"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./rules": "./src/rules.ts"
   }
 }

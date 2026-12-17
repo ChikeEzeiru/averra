@@ -1,1 +1,10 @@
-DATABASE_URL=postgresql://USER:PASSWORD@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require
+# Local development values for the API Worker (copy to .dev.vars; git-ignored).
+#
+# Local dev always uses the SANDBOX database (Neon project "averra-sandbox", dummy data).
+# Use the pooled connection for app traffic:
+#   neon connection-string --project-id aged-night-57271875 --pooled
+#
+# PRODUCTION (Neon project "averra-production", database "averra-prod", real data) is never set here.
+# It is the deployed Worker's DATABASE_URL secret, set straight from Neon without copying it anywhere:
+#   neon connection-string --project-id nameless-math-58271417 --database-name averra-prod --pooled | npx wrangler secret put DATABASE_URL
+DATABASE_URL=postgresql://USER:PASSWORD@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require

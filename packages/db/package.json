@@ -12,7 +12,9 @@
   "scripts": {
     "generate": "drizzle-kit generate",
     "migrate": "drizzle-kit migrate",
+    "migrate:production": "DB_TARGET=production drizzle-kit migrate",
     "studio": "drizzle-kit studio",
+    "studio:production": "DB_TARGET=production drizzle-kit studio",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

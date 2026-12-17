@@ -12,7 +12,9 @@
     "lint": "turbo run lint",
     "db:generate": "pnpm --filter @averra/db generate",
     "db:migrate": "pnpm --filter @averra/db migrate",
-    "db:studio": "pnpm --filter @averra/db studio"
+    "db:studio": "pnpm --filter @averra/db studio",
+    "db:migrate:production": "pnpm --filter @averra/db migrate:production",
+    "db:studio:production": "pnpm --filter @averra/db studio:production"
   },
   "devDependencies": {
     "turbo": "latest",

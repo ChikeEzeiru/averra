@@ -15,6 +15,7 @@ import {
 import { Tooltip } from "@/components/base/tooltip/tooltip";
 import type { AppIcon } from "@/components/icons";
 import { BuildingIcon, LogOutIcon, UserCircleIcon, UserIcon } from "@/components/icons";
+import { WORKSPACE_KEY } from "@/components/application/auth/storage-keys";
 import { apiPost } from "@/lib/api";
 import type { Account } from "@/lib/session";
 
@@ -37,6 +38,8 @@ export const AccountMenu = ({ user, triggerClassName }: { user: Account["user"];
     const router = useRouter();
     const logOut = async () => {
         await apiPost("/api/sign-out");
+        // Nothing from this person's visit should greet whoever uses this browser next.
+        window.localStorage.removeItem(WORKSPACE_KEY);
         router.replace("/login");
         router.refresh();
     };

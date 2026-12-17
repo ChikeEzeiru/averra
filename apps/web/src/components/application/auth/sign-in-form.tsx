@@ -7,13 +7,13 @@ import type { FormEvent } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { ArrowRightIcon, AtSignIcon, BuildingIcon, LockIcon } from "@/components/icons";
 import { apiPost } from "@/lib/api";
+import { WORKSPACE_KEY } from "./storage-keys";
 import { cx } from "@/utils/cx";
 import { AuthField, FormError, PasswordToggle, primaryButton, textButton } from "./auth-ui";
 import { useValidatedFields } from "./use-validated-fields";
 import { validateIdentifier, validateSignInPassword, validateWorkspace } from "./validation";
 
 /** The workspace handle last used on this device, so people signing in by username type it once. */
-const WORKSPACE_KEY = "averra-workspace";
 
 const isEmail = (identifier: string) => identifier.includes("@");
 

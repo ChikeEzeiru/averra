@@ -6,6 +6,9 @@ import { alreadyRegisteredEmail, sendEmail } from "./email";
 import { cookiesOnly, EMAIL_PATTERN, fail, forwardHeaders, readBody } from "./http";
 import type { AccountEnv } from "./http";
 
+/** Web-app cookies that belong to the signed-in person and go when they log out (see apps/web sidebar-cookie.ts). */
+const SIGN_OUT_CLEARS = ["averra-sidebar", "averra-last-items"];
+
 /** "lafarge", or "lafarge-2" if that's taken, and so on. */
 async function uniqueSlug(db: ReturnType<typeof createDb>, base: string) {
     const taken = new Set(
@@ -165,7 +168,10 @@ export const authRoutes = new Hono<AccountEnv>()
             headers: forwardHeaders(c.req.raw.headers),
             body: "{}",
         });
-        return cookiesOnly(await createAuth(c.env).handler(request));
+        const response = cookiesOnly(await createAuth(c.env).handler(request));
+        // Forget their sidebar choice and the page they last opened in each section, so the next person on this browser starts fresh.
+        for (const name of SIGN_OUT_CLEARS) response.headers.append("set-cookie", `${name}=; Path=/; Max-Age=0; SameSite=Lax`);
+        return response;
     })
 
     /** The signed-in person and their workspace, or 401. */

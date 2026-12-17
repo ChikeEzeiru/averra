@@ -31,6 +31,7 @@ export const AppShell = ({
     <SidebarProvider
       initialCollapsed={initialCollapsed}
       initialLastItems={initialLastItems}
+      userId={account.user.id}
     >
       <div className="flex min-h-dvh bg-neutral-50">
         <Sidebar />

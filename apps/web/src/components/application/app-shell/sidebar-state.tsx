@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { LAST_ITEMS_COOKIE, type LastItems, sectionLanding, serializeLastItems, SIDEBAR_COOKIE } from "./sidebar-cookie";
+import { LAST_ITEMS_COOKIE, type LastItems, sectionLanding, serializeLastItems, serializeSidebarChoice, SIDEBAR_COOKIE } from "./sidebar-cookie";
 import { isItemOf, sectionForPath } from "./sidebar-sections";
 import { useShortcut } from "./shortcuts";
 
@@ -29,7 +29,7 @@ type SidebarState = {
 };
 
 /** Tiny external store for the last item per section (kept outside React state so it's lint- and SSR-safe). */
-const createLastItemsStore = (initial: LastItems) => {
+const createLastItemsStore = (initial: LastItems, userId: string) => {
     let items = initial;
     const listeners = new Set<() => void>();
     return {
@@ -41,7 +41,7 @@ const createLastItemsStore = (initial: LastItems) => {
         remember: (sectionHref: string, itemHref: string) => {
             if (items[sectionHref] === itemHref) return;
             items = { ...items, [sectionHref]: itemHref };
-            document.cookie = `${LAST_ITEMS_COOKIE}=${serializeLastItems(items)}; path=/; max-age=31536000; samesite=lax`;
+            document.cookie = `${LAST_ITEMS_COOKIE}=${serializeLastItems(items, userId)}; path=/; max-age=31536000; samesite=lax`;
             listeners.forEach((fn) => fn());
         },
     };
@@ -68,10 +68,13 @@ const subscribeNarrow = (onChange: () => void) => {
 export const SidebarProvider = ({
     initialCollapsed,
     initialLastItems,
+    userId,
     children,
 }: {
     initialCollapsed: boolean | null;
     initialLastItems: LastItems;
+    /** Whose choice and history these are; saved with them so they never carry over to another person. */
+    userId: string;
     children: ReactNode;
 }) => {
     // The person's saved choice (null until they make one). Without one, the window width decides.
@@ -95,8 +98,8 @@ export const SidebarProvider = ({
         clearTimers();
         setPreview(null);
         setChoice(next);
-        document.cookie = `${SIDEBAR_COOKIE}=${next ? "collapsed" : "open"}; path=/; max-age=31536000; samesite=lax`;
-    }, []);
+        document.cookie = `${SIDEBAR_COOKIE}=${serializeSidebarChoice(next, userId)}; path=/; max-age=31536000; samesite=lax`;
+    }, [userId]);
 
     const toggle = useCallback(() => setCollapsed(!collapsed), [setCollapsed, collapsed]);
 
@@ -106,7 +109,7 @@ export const SidebarProvider = ({
     useEffect(() => clearTimers, []);
 
     // Remember the item page the person is on, per section.
-    const [lastItemsStore] = useState(() => createLastItemsStore(initialLastItems));
+    const [lastItemsStore] = useState(() => createLastItemsStore(initialLastItems, userId));
     const lastItems = useSyncExternalStore(lastItemsStore.subscribe, lastItemsStore.get, lastItemsStore.get);
     const pathname = usePathname();
     useEffect(() => {

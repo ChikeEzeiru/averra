@@ -11,10 +11,26 @@
        Tailwind's preflight, and inherited by buttons, inputs and other form controls. */
     --default-font-feature-settings: "ss01";
 
-    /* Weights between the usual steps, as Linear uses (Google Sans Flex is variable, 1–1000): crisp without
-       looking heavy. Every font-medium and font-semibold in the app picks these up. */
-    --font-weight-medium: 510;
-    --font-weight-semibold: 590;
+    /* Weights from Linear's signed-in app (Google Sans Flex is variable, 1–1000, so these render exactly).
+       450 is the default for all text; font-medium for labels, navigation and titles; font-semibold for emphasis. */
+    --font-weight-normal: 450;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 550;
+
+    /* Type scale from Linear's app (measured in the signed-in app, Dec 2026). Compact: 13px is the everyday UI
+       size, 15px is for reading. Sizes not listed keep Untitled UI's values (lg 18, xl 20, display-md 36).
+       11  text-2xs     tiny labels: counts, avatar initials, keyboard hints
+       12  text-xs      secondary text: descriptions, hints, section labels, metadata, small buttons
+       13  text-sm      everyday UI: navigation, list rows, form labels and fields, setting names
+       15  text-md      reading text and section headings
+       24  display-xs   page titles */
+    --text-2xs: 11px;
+    --text-2xs--line-height: 16px;
+    --text-sm: 13px;
+    --text-sm--line-height: 20px;
+    --text-md: 15px;
+    --text-md--line-height: 24px;
+    --text-display-xs--letter-spacing: -0.16px;
 
     /* Sign-in page switches to its split card at 1000px (matches Attio). Use as `split:`. */
     --breakpoint-split: 1000px;

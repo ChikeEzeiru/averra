@@ -79,7 +79,7 @@ export const VerifyRequest = ({ id }: { id: string }) => {
             {/* Page header */}
             <div className="flex flex-col gap-4 px-8">
                 <StaffBreadcrumbs trail={[{ label: "Account verification", href: "/staff" }]} current={`Verify - ${detail.registeredName}`} />
-                <h1 className="text-xl/7 font-semibold tracking-[-0.4px] text-neutral-900">Verify account</h1>
+                <h1 className="text-display-xs font-medium text-neutral-900">Verify account</h1>
             </div>
 
             <div className="flex flex-col gap-0.5 px-8">

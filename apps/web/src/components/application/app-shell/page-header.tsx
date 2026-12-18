@@ -117,7 +117,7 @@ export const PageHeader = ({ title, trail = [], actions }: { title: string; trai
             {isSubPage && <Breadcrumbs crumbs={trail} current={title} />}
             {/* Title row wraps actions below the title when space runs out (20px row gap, 16px column gap). */}
             <div className="flex flex-wrap items-start gap-x-4 gap-y-5">
-                <h1 className="min-w-80 flex-1 text-xl/7 font-semibold tracking-[-0.4px] text-neutral-900">{title}</h1>
+                <h1 className="min-w-80 flex-1 text-display-xs font-medium text-neutral-900">{title}</h1>
                 {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
             </div>
         </div>

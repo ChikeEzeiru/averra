@@ -11,6 +11,11 @@
        Tailwind's preflight, and inherited by buttons, inputs and other form controls. */
     --default-font-feature-settings: "ss01";
 
+    /* Weights between the usual steps, as Linear uses (Google Sans Flex is variable, 1–1000): crisp without
+       looking heavy. Every font-medium and font-semibold in the app picks these up. */
+    --font-weight-medium: 510;
+    --font-weight-semibold: 590;
+
     /* Sign-in page switches to its split card at 1000px (matches Attio). Use as `split:`. */
     --breakpoint-split: 1000px;
 

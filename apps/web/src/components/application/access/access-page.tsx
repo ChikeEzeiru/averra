@@ -7,7 +7,8 @@ import { normalizeRcNumber, normalizeWebsite } from "@averra/api/rules";
 import type { AppIcon } from "@/components/icons";
 import { AlertCircleIcon, BriefcaseIcon, BuildingIcon, CheckIcon, ChevronDownIcon, ClockIcon, FileIcon, GlobeIcon, XCircleIcon } from "@/components/icons";
 import { PageHeader } from "@/components/application/app-shell/page-header";
-import { AuthField, FormError, primaryButton } from "@/components/application/auth/auth-ui";
+import { AuthField, FormError } from "@/components/application/auth/auth-ui";
+import { appPrimaryButton } from "@/components/application/buttons";
 import { useValidatedFields } from "@/components/application/auth/use-validated-fields";
 import { apiPost } from "@/lib/api";
 import { cx } from "@/utils/cx";
@@ -376,7 +377,7 @@ const RequestForm = ({
             </div>
             <FormError message={formError} />
             <div className="flex">
-                <button type="submit" disabled={pending} className={primaryButton}>
+                <button type="submit" disabled={pending} className={cx(appPrimaryButton, "self-start")}>
                     {pending ? "Sending…" : resubmitting ? "Send updated request" : "Send request"}
                 </button>
             </div>

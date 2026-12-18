@@ -6,7 +6,8 @@ import { Button as AriaButton, Dialog, Heading, Modal, ModalOverlay } from "reac
 import { ROLE_LABELS } from "@averra/api/rules";
 import type { Role } from "@averra/api/rules";
 import { CloseIcon, MailIcon, UserIcon } from "@/components/icons";
-import { AuthField, FormError, primaryButton, secondaryButton } from "@/components/application/auth/auth-ui";
+import { AuthField, FormError } from "@/components/application/auth/auth-ui";
+import { appGhostButton, appPrimaryButton } from "@/components/application/buttons";
 import { useValidatedFields } from "@/components/application/auth/use-validated-fields";
 import { validateName, validateWorkEmail } from "@/components/application/auth/validation";
 import { apiPost } from "@/lib/api";
@@ -140,10 +141,10 @@ const InviteForm = ({ roles, sandbox, close, onInvited }: { roles: Role[]; sandb
             <div className="flex flex-col gap-3">
                 <FormError message={formError} />
                 <div className="flex justify-end gap-3">
-                    <AriaButton onPress={close} className={secondaryButton}>
+                    <AriaButton onPress={close} className={appGhostButton}>
                         Cancel
                     </AriaButton>
-                    <AriaButton type="submit" isPending={pending} className={primaryButton}>
+                    <AriaButton type="submit" isPending={pending} className={appPrimaryButton}>
                         {pending ? "Sending…" : "Send invite"}
                     </AriaButton>
                 </div>

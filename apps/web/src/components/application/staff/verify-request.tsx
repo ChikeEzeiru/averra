@@ -4,7 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Button as AriaButton, Checkbox, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 import { CheckIcon, CloseIcon } from "@/components/icons";
-import { FormError, primaryButton, secondaryButton } from "@/components/application/auth/auth-ui";
+import { FormError } from "@/components/application/auth/auth-ui";
+import { appDangerButton, appDangerTextButton, appGhostButton, appPrimaryButton, appSecondaryButton } from "@/components/application/buttons";
 import { StatusBadge } from "@/components/application/access/status-badge";
 import type { RequestStatus } from "@/components/application/access/status-badge";
 import { apiPost } from "@/lib/api";
@@ -157,16 +158,13 @@ export const VerifyRequest = ({ id }: { id: string }) => {
                 {open ? (
                     <>
                         <div className="flex flex-wrap items-center gap-4">
-                            <AriaButton onPress={() => setDecision("approve")} isDisabled={!checklistDone} className={cx(primaryButton, "px-4")}>
+                            <AriaButton onPress={() => setDecision("approve")} isDisabled={!checklistDone} className={appPrimaryButton}>
                                 Approve
                             </AriaButton>
-                            <AriaButton onPress={() => setDecision("request_info")} className={cx(secondaryButton, "px-4 text-neutral-700")}>
+                            <AriaButton onPress={() => setDecision("request_info")} className={appSecondaryButton}>
                                 Request information
                             </AriaButton>
-                            <AriaButton
-                                onPress={() => setDecision("reject")}
-                                className="cursor-pointer rounded-xs px-4 py-2 text-sm font-semibold text-danger-600 outline-focus-ring transition-[background-color,transform] duration-150 ease-out hover:bg-danger-50 focus-visible:outline-2 pressed:scale-[0.97] active:scale-[0.97] motion-reduce:transform-none"
-                            >
+                            <AriaButton onPress={() => setDecision("reject")} className={appDangerTextButton}>
                                 Reject
                             </AriaButton>
                         </div>
@@ -510,18 +508,10 @@ const DecisionForm = ({
             )}
             <FormError message={formError} />
             <div className="flex justify-end gap-3">
-                <AriaButton slot="close" className={secondaryButton}>
+                <AriaButton slot="close" className={appGhostButton}>
                     Cancel
                 </AriaButton>
-                <button
-                    type="submit"
-                    disabled={pending}
-                    className={
-                        decision === "reject"
-                            ? "flex cursor-pointer items-center justify-center rounded-xs bg-danger-600 px-3 py-2 text-sm font-semibold text-white outline-focus-ring transition-[background-color,transform] duration-150 ease-out hover:bg-danger-700 pressed:scale-[0.97] active:scale-[0.97] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                            : primaryButton
-                    }
-                >
+                <button type="submit" disabled={pending} className={decision === "reject" ? appDangerButton : appPrimaryButton}>
                     {pending ? "Saving…" : copy.button}
                 </button>
             </div>

@@ -5,7 +5,8 @@ import { Button as AriaButton } from "react-aria-components";
 import { ROLE_LABELS } from "@averra/api/rules";
 import { PlusIcon } from "@/components/icons";
 import { PageHeader } from "@/components/application/app-shell/page-header";
-import { primaryButton, textButton } from "@/components/application/auth/auth-ui";
+import { textButton } from "@/components/application/auth/auth-ui";
+import { appPrimaryButton } from "@/components/application/buttons";
 import { apiPost } from "@/lib/api";
 import { cx } from "@/utils/cx";
 import { InviteDialog } from "./invite-dialog";
@@ -57,8 +58,8 @@ export const TeamPage = () => {
     };
 
     const inviteButton = team?.me.isAdmin && (
-        <AriaButton onPress={() => setInviteOpen(true)} isDisabled={!team.canInvite} className={primaryButton}>
-            <PlusIcon size={16} weight={1.5} />
+        <AriaButton onPress={() => setInviteOpen(true)} isDisabled={!team.canInvite} className={appPrimaryButton}>
+            <PlusIcon size={14} weight={1.5} />
             {team.sandbox ? "Invite an admin" : "Invite people"}
         </AriaButton>
     );

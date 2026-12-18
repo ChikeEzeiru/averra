@@ -34,7 +34,7 @@ const Item = ({ href, onAction, icon: Icon, children }: { href?: string; onActio
  * Avatar in the header: a menu (the Linear / Vercel / Stripe pattern) with who's signed in,
  * personal account settings, workspace settings, and log out.
  */
-export const AccountMenu = ({ user, triggerClassName }: { user: Account["user"]; triggerClassName: string }) => {
+export const AccountMenu = ({ user, triggerClassName, staff = false }: { user: Account["user"]; triggerClassName: string; staff?: boolean }) => {
     const router = useRouter();
     const logOut = async () => {
         await apiPost("/api/sign-out");
@@ -59,15 +59,20 @@ export const AccountMenu = ({ user, triggerClassName }: { user: Account["user"];
                             <span className="truncate text-xs text-neutral-500">{user.email}</span>
                         </AriaHeader>
                     </AriaMenuSection>
-                    <AriaSeparator className="my-1 h-px bg-neutral-200" />
-                    <AriaMenuSection>
-                        <Item href="/settings/account" icon={UserIcon}>
-                            Account settings
-                        </Item>
-                        <Item href="/settings" icon={BuildingIcon}>
-                            Workspace settings
-                        </Item>
-                    </AriaMenuSection>
+                    {/* Staff have no workspace settings: they only use /staff */}
+                    {!staff && (
+                        <>
+                            <AriaSeparator className="my-1 h-px bg-neutral-200" />
+                            <AriaMenuSection>
+                                <Item href="/settings/account" icon={UserIcon}>
+                                    Account settings
+                                </Item>
+                                <Item href="/settings" icon={BuildingIcon}>
+                                    Workspace settings
+                                </Item>
+                            </AriaMenuSection>
+                        </>
+                    )}
                     <AriaSeparator className="my-1 h-px bg-neutral-200" />
                     <AriaMenuSection>
                         <Item onAction={logOut} icon={LogOutIcon}>

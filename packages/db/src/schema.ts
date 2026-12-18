@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgEnum, pgTable, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () =>
@@ -25,6 +25,8 @@ export const workspaces = pgTable("workspaces", {
     /** Short, unique handle (e.g. "lafarge"), typed with a username to sign in. */
     slug: text("slug").notNull().unique(),
     mode: workspaceMode("mode").notNull().default("sandbox"),
+    /** Averra's own team. Its members are staff: they review access requests and never see a customer app. */
+    internal: boolean("internal").notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
 });
@@ -143,6 +145,74 @@ export const invitations = pgTable(
 );
 
 // ---------------------------------------------------------------------------
+// Access requests: a sandbox workspace asks the Averra team for full access
+// ---------------------------------------------------------------------------
+
+/**
+ * `submitted`: waiting for the Averra team (also after the customer answers a request for more info).
+ * `needs_info`: the team asked for more details; the customer can update and resubmit.
+ * `approved`: the workspace is live. `rejected`: final; the customer contacts support.
+ */
+export const accessStatus = pgEnum("access_status", ["submitted", "needs_info", "approved", "rejected"]);
+
+/** One per workspace, updated in place when the customer resubmits. */
+export const accessRequests = pgTable(
+    "access_requests",
+    {
+        id: uuid("id").primaryKey().defaultRandom(),
+        /** Shown to staff and customers as VR-000124. */
+        number: serial("number").notNull().unique(),
+        workspaceId: uuid("workspace_id")
+            .notNull()
+            .unique()
+            .references(() => workspaces.id, { onDelete: "cascade" }),
+        status: accessStatus("status").notNull().default("submitted"),
+        registeredName: text("registered_name").notNull(),
+        country: text("country").notNull().default("Nigeria"),
+        /** CAC registration number, e.g. RC123456 (or BN… for a business name). */
+        rcNumber: text("rc_number").notNull(),
+        website: text("website"),
+        industry: text("industry").notNull(),
+        /** The submitting admin's position in the company, e.g. "Head of Commercial". */
+        jobTitle: text("job_title").notNull(),
+        /** The customer's reply when they resubmit after the team asked for more information. */
+        customerNote: text("customer_note"),
+        submittedById: text("submitted_by_id").references(() => users.id, { onDelete: "set null" }),
+        submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+        /** Checklist items the reviewer has ticked (keys from REVIEW_CHECKLIST). Staff only. */
+        checklist: jsonb("checklist").$type<string[]>().notNull().default([]),
+        /** Staff only, never shown to the customer. */
+        reviewerNotes: text("reviewer_notes").notNull().default(""),
+        /** What the customer is told: the details needed, or why the request was rejected. */
+        decisionMessage: text("decision_message"),
+        reviewedById: text("reviewed_by_id").references(() => users.id, { onDelete: "set null" }),
+        reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+        createdAt: createdAt(),
+        updatedAt: updatedAt(),
+    },
+    (t) => [index("access_requests_status_idx").on(t.status)],
+);
+
+export const accessEventKind = pgEnum("access_event_kind", ["submitted", "resubmitted", "info_requested", "approved", "rejected"]);
+
+/** What happened to a request, who did it and when: the staff activity log. */
+export const accessEvents = pgTable(
+    "access_events",
+    {
+        id: uuid("id").primaryKey().defaultRandom(),
+        requestId: uuid("request_id")
+            .notNull()
+            .references(() => accessRequests.id, { onDelete: "cascade" }),
+        kind: accessEventKind("kind").notNull(),
+        actorId: text("actor_id").references(() => users.id, { onDelete: "set null" }),
+        /** The message sent to the customer with a decision, if any. */
+        message: text("message"),
+        createdAt: createdAt(),
+    },
+    (t) => [index("access_events_request_id_idx").on(t.requestId), index("access_events_created_at_idx").on(t.createdAt)],
+);
+
+// ---------------------------------------------------------------------------
 // Files: metadata for objects stored in Cloudflare R2 (the bytes live in R2, not Postgres)
 // ---------------------------------------------------------------------------
 
@@ -159,4 +229,7 @@ export type Workspace = typeof workspaces.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type UserRole = (typeof userRole.enumValues)[number];
 export type Invitation = typeof invitations.$inferSelect;
+export type AccessRequest = typeof accessRequests.$inferSelect;
+export type AccessStatus = (typeof accessStatus.enumValues)[number];
+export type AccessEventKind = (typeof accessEventKind.enumValues)[number];
 export type FileRecord = typeof files.$inferSelect;

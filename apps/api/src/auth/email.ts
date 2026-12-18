@@ -3,7 +3,7 @@
  * each message is printed to the API's console instead, so codes can be read from the terminal.
  */
 
-export type MailEnv = { RESEND_API_KEY?: string; EMAIL_FROM?: string };
+export type MailEnv = { RESEND_API_KEY?: string; EMAIL_FROM?: string; SUPPORT_EMAIL?: string };
 
 type Message = { to: string; subject: string; text: string; html: string };
 
@@ -69,3 +69,51 @@ export function inviteEmail({ inviter, workspace, role, link }: { inviter: strin
     const html = `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;line-height:22px;color:#1c2322;max-width:480px"><p style="margin:0 0 16px">${escape(intro)}</p><p style="margin:0 0 16px">${escape(action)}</p><p style="margin:0 0 24px"><a href="${escape(link)}" style="display:inline-block;background:#1c2322;color:#fff;padding:8px 14px;border-radius:2px;text-decoration:none;font-weight:600">Join ${escape(workspace)}</a></p><p style="margin:0 0 16px;color:#5f6b6a">${escape(note)}</p><p style="margin:24px 0 0;color:#5f6b6a">— Averra</p></div>`;
     return { subject: `Join ${workspace} on Averra`, text: `${intro}\n\n${action}\n\n${link}\n\n${note}`, html };
 }
+
+/** Plain paragraphs plus an optional button: the layout for access-request emails. */
+function noticeEmail(subject: string, lines: string[], button?: { label: string; link: string }) {
+    const buttonHtml = button
+        ? `<p style="margin:0 0 24px"><a href="${escape(button.link)}" style="display:inline-block;background:#1c2322;color:#fff;padding:8px 14px;border-radius:2px;text-decoration:none;font-weight:600">${escape(button.label)}</a></p>`
+        : "";
+    const paragraphs = lines.map((p) => `<p style="margin:0 0 16px;white-space:pre-line">${escape(p)}</p>`).join("");
+    const html = `<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;line-height:22px;color:#1c2322;max-width:480px">${paragraphs}${buttonHtml}<p style="margin:24px 0 0;color:#5f6b6a">— Averra</p></div>`;
+    const text = [...lines, ...(button ? [button.link] : [])].join("\n\n");
+    return { subject, text, html };
+}
+
+/** To the admin who asked for full access. */
+export const accessReceivedEmail = (workspace: string, reference: string, link: string) =>
+    noticeEmail(
+        `We've received ${workspace}'s request for full access`,
+        [
+            `Thanks for asking for full access for ${workspace} (reference ${reference}).`,
+            "The Averra team will check your company's details and reply within 24–48 business hours. Until then you can keep exploring with demo data.",
+        ],
+        { label: "View request", link },
+    );
+
+export const accessInfoNeededEmail = (workspace: string, reference: string, message: string, link: string) =>
+    noticeEmail(
+        `Averra needs a few more details for ${workspace}`,
+        [`We're reviewing ${workspace}'s request for full access (reference ${reference}) and need a little more from you:`, message, "Update your request and we'll pick it up again straight away."],
+        { label: "Update request", link },
+    );
+
+export const accessApprovedEmail = (workspace: string, link: string) =>
+    noticeEmail(
+        `${workspace} is approved on Averra`,
+        [
+            `Good news: the Averra team has approved ${workspace}.`,
+            "Your workspace now has full access. You can invite your managers, sales reps and distributors, and start working with your real data.",
+        ],
+        { label: "Open Averra", link },
+    );
+
+export const accessRejectedEmail = (workspace: string, reference: string, message: string, support?: string) =>
+    noticeEmail(`About ${workspace}'s request for full access`, [
+        `We've reviewed ${workspace}'s request for full access (reference ${reference}) and can't approve it.`,
+        message,
+        support
+            ? `If you can resolve this, email ${support} with your reference number and the details that fix it.`
+            : "If you can resolve this, reply to this email with your reference number and the details that fix it.",
+    ]);

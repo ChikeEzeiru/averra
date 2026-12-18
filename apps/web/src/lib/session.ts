@@ -7,7 +7,16 @@ const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http:
 
 export type Account = {
     user: { id: string; name: string; email: string; username: string; role: "admin" | "manager" | "sales_rep" | "distributor" };
-    workspace: { id: string; name: string; slug: string; mode: "sandbox" | "production" };
+    workspace: {
+        id: string;
+        name: string;
+        slug: string;
+        mode: "sandbox" | "production";
+        /** Averra's own team: staff, who work in /staff rather than the customer app. */
+        internal: boolean;
+        /** Where the request for full access stands; null until the admin sends one. */
+        access: "submitted" | "needs_info" | "approved" | "rejected" | null;
+    };
 };
 
 /** The signed-in person and their workspace, or null. Looked up once per request. */

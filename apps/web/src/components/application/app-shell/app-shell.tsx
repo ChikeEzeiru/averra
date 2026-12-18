@@ -3,7 +3,7 @@ import type { Account } from "@/lib/session";
 import { ContextDrawer } from "./context-drawer";
 import { Header } from "./header";
 import type { Platform } from "./platform";
-import { SandboxBanner } from "./sandbox-banner";
+import { accessStatusFor, SandboxBanner } from "./sandbox-banner";
 import { PlatformProvider } from "./shortcuts";
 import { Sidebar } from "./sidebar";
 import type { LastItems } from "./sidebar-cookie";
@@ -40,7 +40,7 @@ export const AppShell = ({
           <div className="flex h-[calc(100dvh-1rem)] flex-col overflow-clip rounded-xs bg-white">
             <Header account={account} />
             {account.workspace.mode === "sandbox" && (
-              <SandboxBanner status="not_requested" />
+              <SandboxBanner status={accessStatusFor(account.workspace.access)} />
             )}
             <main className="min-h-px w-full flex-1 overflow-y-auto">
               {children}

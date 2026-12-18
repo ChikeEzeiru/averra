@@ -1,4 +1,4 @@
-import { and, createDb, eq, like, or, sql, users, workspaces } from "@averra/db";
+import { accessRequests, and, createDb, eq, like, or, sql, users, workspaces } from "@averra/db";
 import { Hono } from "hono";
 import { isPersonalEmail, normalizeEmail, normalizeSlug, PASSWORD_MAX, PASSWORD_MIN, slugFromCompany, usernameFromName, usernameProblem } from "../rules";
 import { createAuth } from "./auth";
@@ -16,6 +16,8 @@ async function uniqueSlug(db: ReturnType<typeof createDb>, base: string) {
             (r) => r.slug,
         ),
     );
+    // "averra" is the Averra team's own workspace
+    taken.add("averra");
     if (!taken.has(base)) return base;
     for (let n = 2; ; n++) if (!taken.has(`${base}-${n}`)) return `${base}-${n}`;
 }
@@ -178,10 +180,19 @@ export const authRoutes = new Hono<AccountEnv>()
     .get("/api/me", async (c) => {
         const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
         if (!session) return fail(c, 401, "signed_out", "You're not signed in");
-        const [workspace] = await createDb(c.env.DATABASE_URL)
-            .select({ id: workspaces.id, name: workspaces.name, slug: workspaces.slug, mode: workspaces.mode })
+        const [row] = await createDb(c.env.DATABASE_URL)
+            .select({
+                id: workspaces.id,
+                name: workspaces.name,
+                slug: workspaces.slug,
+                mode: workspaces.mode,
+                internal: workspaces.internal,
+                // Where the request for full access stands (null: not asked yet), for the sandbox banner
+                access: accessRequests.status,
+            })
             .from(workspaces)
+            .leftJoin(accessRequests, eq(accessRequests.workspaceId, workspaces.id))
             .where(eq(workspaces.id, session.user.workspaceId as string));
         const { id, name, email, username, role } = session.user;
-        return c.json({ user: { id, name, email, username, role }, workspace });
+        return c.json({ user: { id, name, email, username, role }, workspace: row });
     });

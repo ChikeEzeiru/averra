@@ -9,6 +9,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     // Signed-out visitors (or an expired session) go to the login page.
     const account = await getAccount();
     if (!account) redirect("/login");
+    // The Averra team works in /staff, never inside a customer app.
+    if (account.workspace.internal) redirect("/staff");
 
     const jar = await cookies();
     // The person's saved drawer choice, so the first paint already has the right layout.

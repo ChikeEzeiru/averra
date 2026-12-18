@@ -24,6 +24,16 @@ const withDefaults = (Icon: AppIcon, name: string): AppIcon => {
 };
 
 // Add icons here as the app needs them (names follow Blohon Icons: `credit-card` → CreditCardIcon).
+export const AlertCircleIcon = withDefaults(Blohon.AlertCircleIcon, "AlertCircleIcon");
+export const BriefcaseIcon = withDefaults(Blohon.BriefcaseIcon, "BriefcaseIcon");
+export const CheckIcon = withDefaults(Blohon.CheckIcon, "CheckIcon");
+export const ChevronDownIcon = withDefaults(Blohon.ChevronDownIcon, "ChevronDownIcon");
+export const ClockIcon = withDefaults(Blohon.ClockIcon, "ClockIcon");
+export const GlobeIcon = withDefaults(Blohon.GlobeIcon, "GlobeIcon");
+export const GridIcon = withDefaults(Blohon.GridIcon, "GridIcon");
+export const HistoryIcon = withDefaults(Blohon.HistoryIcon, "HistoryIcon");
+export const UndoIcon = withDefaults(Blohon.UndoIcon, "UndoIcon");
+export const XCircleIcon = withDefaults(Blohon.XCircleIcon, "XCircleIcon");
 export const ArrowRightIcon = withDefaults(Blohon.ArrowRightIcon, "ArrowRightIcon");
 export const AtSignIcon = withDefaults(Blohon.AtSignIcon, "AtSignIcon");
 export const BellIcon = withDefaults(Blohon.BellIcon, "BellIcon");

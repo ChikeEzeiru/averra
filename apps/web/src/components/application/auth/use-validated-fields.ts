@@ -11,9 +11,9 @@ type Rule = (value: string) => string | null;
  *   - on leaving a field that has text in it (e.g. a mistyped email), never while typing
  * and disappear as soon as the field is fixed (or, for "you've not entered…", as soon as anything is typed).
  */
-export function useValidatedFields<K extends string>(rules: Record<K, Rule>) {
+export function useValidatedFields<K extends string>(rules: Record<K, Rule>, initial: Partial<Record<K, string>> = {}) {
     const keys = Object.keys(rules) as K[];
-    const [values, setValues] = useState(() => Object.fromEntries(keys.map((k) => [k, ""])) as Record<K, string>);
+    const [values, setValues] = useState(() => Object.fromEntries(keys.map((k) => [k, initial[k] ?? ""])) as Record<K, string>);
     const [errors, setErrors] = useState(() => Object.fromEntries(keys.map((k) => [k, null])) as Record<K, string | null>);
     const inputs = useRef({} as Record<K, HTMLInputElement | null>);
 

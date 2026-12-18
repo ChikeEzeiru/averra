@@ -105,3 +105,49 @@ export const SANDBOX_ROLES: readonly Role[] = ["admin"];
 
 /** How long an invite link works. */
 export const INVITE_DAYS = 7;
+
+// ---------------------------------------------------------------------------
+// Full access: a sandbox workspace asks the Averra team to approve it
+// ---------------------------------------------------------------------------
+
+export const INDUSTRIES = [
+    "FMCG",
+    "Food and beverages",
+    "Pharmaceuticals",
+    "Manufacturing",
+    "Agriculture",
+    "Building materials",
+    "Personal care",
+    "Electronics",
+    "Other",
+] as const;
+
+/**
+ * CAC numbers: RC (companies), BN (business names) or IT (incorporated trustees), then digits.
+ * Returns the tidy form ("rc 123456" → "RC123456"; plain digits are taken as RC), or null.
+ */
+export function normalizeRcNumber(input: string) {
+    const match = /^(RC|BN|IT)?[\s-]*(\d{4,8})$/i.exec(input.trim());
+    if (!match) return null;
+    return `${(match[1] ?? "RC").toUpperCase()}${match[2]}`;
+}
+
+/** "cedarvale.com" or "https://www.cedarvale.com/" → "cedarvale.com"; null when it isn't a web address. */
+export function normalizeWebsite(input: string) {
+    const value = input.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
+    if (!value) return "";
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(value) ? value : null;
+}
+
+/** What the Averra team checks before approving. All must be ticked to approve. */
+export const REVIEW_CHECKLIST = [
+    { key: "identity", label: "Company identity confirmed" },
+    { key: "registration", label: "Registration details checked on the CAC portal" },
+    { key: "presence", label: "Business presence reviewed (website, address, social pages)" },
+    { key: "authority", label: "Administrator's authority established" },
+] as const;
+
+export type AccessRequestStatus = "submitted" | "needs_info" | "approved" | "rejected";
+
+/** "VR-000124" */
+export const requestReference = (number: number) => `VR-${String(number).padStart(6, "0")}`;

@@ -18,6 +18,31 @@ const updatedAt = () =>
  */
 export const workspaceMode = pgEnum("workspace_mode", ["sandbox", "production"]);
 
+/**
+ * Colours for the workspace badge in the app header (the company's initials). Every one is checked
+ * against the badge's text colour (#1c2322) for WCAG AA: all are 9:1 or better.
+ * A workspace's colour is stored on it (see `badgeColour`), so every member always sees the same one;
+ * editing this list only changes what new workspaces can get. The first 8 are the original set.
+ */
+export const BADGE_COLOURS = [
+    "#a7c9ff",
+    "#b8e3c6",
+    "#ffd3a8",
+    "#f5c2d4",
+    "#d4c8f5",
+    "#a8e0e6",
+    "#f2e29b",
+    "#c9d6cf",
+    "#cde8a1",
+    "#ffbfae",
+    "#ead9b8",
+    "#ecc0ec",
+    "#9fd8c8",
+    "#b8c2f2",
+    "#cfdbe6",
+    "#d6c6b4",
+] as const;
+
 /** A company. Every person belongs to exactly one workspace. */
 export const workspaces = pgTable("workspaces", {
     id: uuid("id").primaryKey().defaultRandom(),
@@ -27,6 +52,10 @@ export const workspaces = pgTable("workspaces", {
     mode: workspaceMode("mode").notNull().default("sandbox"),
     /** Averra's own team. Its members are staff: they review access requests and never see a customer app. */
     internal: boolean("internal").notNull().default(false),
+    /** The header badge's background, picked at random from BADGE_COLOURS when the workspace is created. */
+    badgeColour: text("badge_colour")
+        .notNull()
+        .default(sql.raw(`(ARRAY[${BADGE_COLOURS.map((c) => `'${c}'`).join(", ")}]::text[])[floor(random() * ${BADGE_COLOURS.length})::int + 1]`)),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
 });

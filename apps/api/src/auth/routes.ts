@@ -187,6 +187,8 @@ export const authRoutes = new Hono<AccountEnv>()
                 slug: workspaces.slug,
                 mode: workspaces.mode,
                 internal: workspaces.internal,
+                // Header badge colour, fixed per workspace so every member sees the same one
+                badgeColour: workspaces.badgeColour,
                 // Where the request for full access stands (null: not asked yet), for the sandbox banner
                 access: accessRequests.status,
             })

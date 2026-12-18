@@ -14,6 +14,8 @@ export type Account = {
         mode: "sandbox" | "production";
         /** Averra's own team: staff, who work in /staff rather than the customer app. */
         internal: boolean;
+        /** Background of the header badge: stored on the workspace, the same for every member. */
+        badgeColour: string;
         /** Where the request for full access stands; null until the admin sends one. */
         access: "submitted" | "needs_info" | "approved" | "rejected" | null;
     };

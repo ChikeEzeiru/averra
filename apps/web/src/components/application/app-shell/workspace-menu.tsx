@@ -59,24 +59,12 @@ export const workspaceInitials = (name: string) => {
     return letters.toLocaleUpperCase();
 };
 
-/**
- * Badge colours. Each background is checked against the text colour (#1c2322) for WCAG AA:
- * every pair is 9.4:1 or better, well above 4.5:1 for 13.5px text.
- */
-const BADGE_COLOURS = ["#a7c9ff", "#b8e3c6", "#ffd3a8", "#f5c2d4", "#d4c8f5", "#a8e0e6", "#f2e29b", "#c9d6cf"];
-
-/** Picked from the workspace's id, so a workspace keeps its colour on every visit and device. */
-const badgeColour = (id: string) => {
-    let hash = 0;
-    for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-    return BADGE_COLOURS[hash % BADGE_COLOURS.length];
-};
-
 const WorkspaceBadge = ({ workspace, className }: { workspace: Account["workspace"]; className?: string }) => (
     <span
         aria-hidden
         className={cx("flex size-8 shrink-0 items-center justify-center rounded-xs text-sm text-[#1c2322]", className)}
-        style={{ backgroundColor: badgeColour(workspace.id) }}
+        // Stored on the workspace (packages/db BADGE_COLOURS), so every member sees the same colour
+        style={{ backgroundColor: workspace.badgeColour }}
     >
         {workspaceInitials(workspace.name)}
     </span>

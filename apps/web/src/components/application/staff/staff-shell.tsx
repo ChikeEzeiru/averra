@@ -29,7 +29,7 @@ const Divider = () => (
 );
 
 const iconButton = cx(
-    "flex size-10 shrink-0 cursor-pointer items-center justify-center overflow-clip rounded-xs p-2 text-fg-tertiary outline-focus-ring transition duration-100 ease-linear",
+    "flex size-10 shrink-0 cursor-pointer items-center justify-center overflow-clip rounded-xs p-2 text-fg-tertiary outline-focus-ring transition-colors duration-100 ease-linear",
     "hover:bg-neutral-100 hover:text-fg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 pressed:bg-neutral-100 aria-expanded:bg-neutral-100",
 );
 
@@ -57,7 +57,7 @@ export const StaffShell = ({ account, children }: { account: Account; children: 
                                         aria-label={label}
                                         aria-current={current ? "page" : undefined}
                                         className={cx(
-                                            "flex size-8 shrink-0 items-center justify-center rounded-xs p-2 text-fg-tertiary outline-focus-ring transition duration-100 ease-linear",
+                                            "flex size-8 shrink-0 items-center justify-center rounded-xs p-2 text-fg-tertiary outline-focus-ring transition-colors duration-100 ease-linear",
                                             "hover:bg-neutral-100 hover:text-fg-secondary focus-visible:outline-2 focus-visible:outline-offset-2",
                                             "current:bg-white current:text-neutral-900 current:ring-1 current:ring-neutral-100 current:ring-inset",
                                         )}
@@ -97,7 +97,7 @@ export const StaffBreadcrumbs = ({ trail, current }: { trail: { label: string; h
     const focus = "outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2";
     return (
         <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-1">
+            <ol className="flex min-w-0 items-center gap-1">
                 <li className="flex shrink-0">
                     <Link href="/staff" aria-label="Account verification" className={`flex rounded-[6px] p-1 text-neutral-400 hover:text-neutral-600 ${focus}`}>
                         <GridIcon size={16} />
@@ -117,10 +117,11 @@ export const StaffBreadcrumbs = ({ trail, current }: { trail: { label: string; h
                     </Fragment>
                 ))}
                 <Chevron />
-                <li className="flex shrink-0">
+                <li className="flex min-w-0">
                     <span
                         aria-current="page"
-                        className="rounded-[6px] px-2 py-1 text-sm font-medium tracking-[-0.28px] whitespace-nowrap text-graphite-700 [font-feature-settings:'liga'_0]"
+                        title={current}
+                        className="truncate rounded-[6px] px-2 py-1 text-sm font-medium tracking-[-0.28px] whitespace-nowrap text-graphite-700 [font-feature-settings:'liga'_0]"
                     >
                         {current}
                     </span>

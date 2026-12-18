@@ -26,12 +26,14 @@ export const Header = ({ account }: { account: Account }) => {
     useAriaKeyshortcuts(searchRef, searchKeys.aria);
 
     return (
-        <header className="flex h-13 w-full shrink-0 items-center justify-between overflow-clip px-4">
+        <header className="flex h-13 w-full shrink-0 items-center gap-4 overflow-clip px-4">
             {/* Client context */}
-            <div className="flex h-full shrink-0 items-center gap-5 overflow-clip p-2">
+            <div className="flex h-full min-w-0 flex-1 items-center gap-5 overflow-clip p-2">
                 {/* Company logo placeholder from the design */}
                 <div className="size-6 shrink-0 rounded-xs bg-[#d9d9d9]" aria-hidden />
-                <p className="text-sm whitespace-nowrap text-neutral-900">{account.workspace.name}</p>
+                <p title={account.workspace.name} className="truncate text-sm text-neutral-900">
+                    {account.workspace.name}
+                </p>
             </div>
 
             {/* App-wide search: opens the command palette */}
@@ -42,14 +44,14 @@ export const Header = ({ account }: { account: Account }) => {
                 className="flex h-full shrink-0 cursor-pointer items-center gap-3 overflow-clip rounded-xs p-2 outline-focus-ring focus-visible:outline-2 focus-visible:-outline-offset-2"
             >
                 <SearchIcon size={18} className="shrink-0 text-fg-quaternary" />
-                <span className="text-sm whitespace-nowrap text-neutral-500">Search customers, orders, visits, etc</span>
-                <kbd className="flex shrink-0 items-start overflow-clip rounded-xs bg-neutral-200 px-1.5 py-0.5 font-body text-xs text-[#525252]">
+                <span className="hidden text-sm whitespace-nowrap text-neutral-500 md:inline">Search customers, orders, visits, etc</span>
+                <kbd className="hidden shrink-0 md:flex items-start overflow-clip rounded-xs bg-neutral-200 px-1.5 py-0.5 font-body text-xs text-[#525252]">
                     {searchKeys.keys.join(" ")}
                 </kbd>
             </AriaButton>
 
             {/* Profile & other actions */}
-            <div className="flex h-full shrink-0 items-center gap-3 overflow-clip p-2">
+            <div className="flex h-full flex-1 shrink-0 items-center justify-end gap-3 overflow-clip p-2">
                 <NotificationsPanel triggerClassName={iconButton} />
                 <AccountMenu user={account.user} triggerClassName={iconButton} />
             </div>

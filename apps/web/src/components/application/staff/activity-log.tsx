@@ -15,12 +15,13 @@ type ActivityEvent = {
     company: string;
 };
 
-const WHAT: Record<ActivityEvent["kind"], string> = {
-    submitted: "sent a request",
-    resubmitted: "sent more details",
-    info_requested: "asked for more information",
-    approved: "approved",
-    rejected: "rejected",
+/** The words before and after the company's name. */
+const WHAT: Record<ActivityEvent["kind"], [string, string]> = {
+    submitted: ["sent a request for", ""],
+    resubmitted: ["sent more details for", ""],
+    info_requested: ["asked", " for more information"],
+    approved: ["approved", ""],
+    rejected: ["rejected", ""],
 };
 
 const dateTime = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
@@ -59,16 +60,21 @@ export const ActivityLog = () => {
                                     <td className="px-6 py-4 whitespace-nowrap">{dateTime.format(new Date(event.createdAt))}</td>
                                     <td className="px-6 py-4">
                                         <p className="text-neutral-800">
-                                            {event.actor ?? "Someone"} {WHAT[event.kind]}
-                                            {event.kind === "submitted" || event.kind === "resubmitted" ? " for " : " "}
+                                            {event.actor ?? "Someone"} {WHAT[event.kind][0]}{" "}
                                             <Link
                                                 href={`/staff/requests/${event.requestId}`}
                                                 className="rounded-xs font-medium underline-offset-2 outline-focus-ring hover:underline focus-visible:outline-2"
                                             >
                                                 {event.company}
                                             </Link>
+                                            {WHAT[event.kind][1]}
                                         </p>
-                                        {event.message && <p className="mt-1 whitespace-pre-line text-neutral-600">&ldquo;{event.message}&rdquo;</p>}
+                                        {/* The full message is on the request page */}
+                                        {event.message && (
+                                            <p className="mt-1 line-clamp-2 whitespace-pre-line wrap-anywhere text-neutral-600">
+                                                &ldquo;{event.message}&rdquo;
+                                            </p>
+                                        )}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">{event.reference}</td>
                                 </tr>

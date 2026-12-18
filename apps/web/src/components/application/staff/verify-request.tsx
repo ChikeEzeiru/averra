@@ -93,11 +93,16 @@ export const VerifyRequest = ({ id }: { id: string }) => {
             {open && detail.customerNote && (
                 <div className="mx-8 flex max-w-3xl flex-col gap-1 rounded-xs border border-info-200 bg-info-50 p-4 text-sm">
                     <p className="font-medium text-neutral-900">Their reply to your request for information</p>
-                    <p className="whitespace-pre-line text-neutral-700">{detail.customerNote}</p>
+                    <p className="whitespace-pre-line wrap-anywhere text-neutral-700">{detail.customerNote}</p>
                 </div>
             )}
 
-            <p role="status" aria-live="polite" className={cx("px-8 text-sm text-neutral-900", !notice && "sr-only")}>
+            <p
+                key={notice}
+                role="status"
+                aria-live="polite"
+                className={cx("px-8 text-sm text-neutral-900 animate-in fade-in duration-200", !notice && "sr-only")}
+            >
                 {notice}
             </p>
 
@@ -160,7 +165,7 @@ export const VerifyRequest = ({ id }: { id: string }) => {
                             </AriaButton>
                             <AriaButton
                                 onPress={() => setDecision("reject")}
-                                className="cursor-pointer rounded-xs px-4 py-2 text-sm font-semibold text-danger-600 outline-focus-ring transition duration-100 ease-linear hover:bg-danger-50 focus-visible:outline-2"
+                                className="cursor-pointer rounded-xs px-4 py-2 text-sm font-semibold text-danger-600 outline-focus-ring transition-[background-color,transform] duration-150 ease-out hover:bg-danger-50 focus-visible:outline-2 pressed:scale-[0.97] active:scale-[0.97] motion-reduce:transform-none"
                             >
                                 Reject
                             </AriaButton>
@@ -218,7 +223,7 @@ const FieldTable = ({ title, rows }: { title: string; rows: [string, ReactNode][
                         <th scope="row" className="px-6 font-normal">
                             {label}
                         </th>
-                        <td className="px-6 break-words">{value}</td>
+                        <td className="px-6 wrap-anywhere">{value}</td>
                     </tr>
                 ))}
             </tbody>
@@ -302,7 +307,11 @@ const ReviewerNotes = ({ id, initial }: { id: string; initial: string }) => {
                     </label>
                     <p className="text-sm text-neutral-500">Notes are visible only to authorised Averra personnel.</p>
                 </div>
-                <span aria-live="polite" className={cx("shrink-0 text-xs", state === "error" ? "text-danger-600" : "text-neutral-500")}>
+                <span
+                    key={state}
+                    aria-live="polite"
+                    className={cx("shrink-0 text-xs animate-in fade-in duration-150", state === "error" ? "text-danger-600" : "text-neutral-500")}
+                >
                     {state === "saving" ? "Saving…" : state === "saved" ? "Saved" : state === "error" ? "Not saved" : ""}
                 </span>
             </div>
@@ -336,7 +345,7 @@ const History = ({ history }: { history: Detail["history"] }) => (
                     <p className="text-neutral-800">
                         {event.actor ?? "Someone"} {HISTORY_LABELS[event.kind]}
                     </p>
-                    {event.message && <p className="whitespace-pre-line text-neutral-600">&ldquo;{event.message}&rdquo;</p>}
+                    {event.message && <p className="whitespace-pre-line wrap-anywhere text-neutral-600">&ldquo;{event.message}&rdquo;</p>}
                     <p className="text-xs text-neutral-500">{dateTime.format(new Date(event.createdAt))}</p>
                 </li>
             ))}
@@ -395,13 +404,13 @@ const DecisionDialog = ({
         isDismissable
         className={cx(
             "fixed inset-0 z-50 flex items-start justify-center bg-neutral-900/20 px-4 pt-[12vh]",
-            "entering:animate-in entering:fade-in entering:duration-150 exiting:animate-out exiting:fade-out exiting:duration-100 motion-reduce:animate-none",
+            "entering:animate-in entering:fade-in entering:duration-150 entering:ease-out exiting:animate-out exiting:fade-out exiting:duration-100 motion-reduce:animate-none",
         )}
     >
         <Modal
             className={cx(
                 "w-full max-w-[480px] rounded-[6px] bg-white shadow-xl ring-1 ring-neutral-200",
-                "entering:animate-in entering:zoom-in-[0.98] entering:duration-150 exiting:animate-out exiting:zoom-out-[0.98] exiting:duration-100 motion-reduce:animate-none",
+                "entering:animate-in entering:zoom-in-[0.98] entering:duration-150 entering:ease-out exiting:animate-out exiting:zoom-out-[0.98] exiting:duration-100 motion-reduce:animate-none",
             )}
         >
             <Dialog className="outline-none">
@@ -509,7 +518,7 @@ const DecisionForm = ({
                     disabled={pending}
                     className={
                         decision === "reject"
-                            ? "flex cursor-pointer items-center justify-center rounded-xs bg-danger-600 px-3 py-2 text-sm font-semibold text-white outline-focus-ring transition duration-100 ease-linear hover:bg-danger-700 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            ? "flex cursor-pointer items-center justify-center rounded-xs bg-danger-600 px-3 py-2 text-sm font-semibold text-white outline-focus-ring transition-[background-color,transform] duration-150 ease-out hover:bg-danger-700 pressed:scale-[0.97] active:scale-[0.97] motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                             : primaryButton
                     }
                 >

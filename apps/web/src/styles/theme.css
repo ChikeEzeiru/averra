@@ -88,6 +88,8 @@
     --drop-shadow-iphone-mockup: 20px 12px 18px rgba(16, 24, 40, 0.2);
 
     /* ANIMATIONS */
+    /* Strong ease-out for things entering or responding to the user; the built-in curve is too soft */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --animate-marquee: marquee 60s linear infinite;
     --animate-caret-blink: caret-blink 1s infinite;
 

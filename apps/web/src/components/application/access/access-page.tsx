@@ -152,13 +152,13 @@ const Status = ({ access, workspaceName, live }: { access: Access; workspaceName
     if (request.status === "needs_info")
         return (
             <Callout tone="info" icon={AlertCircleIcon} title="The Averra team needs a few more details">
-                <p className="whitespace-pre-line text-neutral-900">{request.decisionMessage}</p>
+                <p className="whitespace-pre-line wrap-anywhere text-neutral-900">{request.decisionMessage}</p>
                 <p>{access.isAdmin ? "Update your request below and send it again." : "Your workspace admin can update the request."}</p>
             </Callout>
         );
     return (
         <Callout tone="danger" icon={XCircleIcon} title="Your request wasn't approved">
-            <p className="whitespace-pre-line text-neutral-900">{request.decisionMessage}</p>
+            <p className="whitespace-pre-line wrap-anywhere text-neutral-900">{request.decisionMessage}</p>
             <p>
                 If you can resolve this, contact Averra support with your reference number ({request.reference}) and the details that fix it. You can&rsquo;t
                 send a new request yourself.
@@ -302,6 +302,7 @@ const RequestForm = ({
                     placeholder="As on your CAC certificate"
                     icon={BuildingIcon}
                     isRequired
+                    maxLength={200}
                     {...field("registeredName")}
                 />
                 <AuthField
@@ -310,10 +311,18 @@ const RequestForm = ({
                     placeholder="e.g. RC123456"
                     icon={FileIcon}
                     isRequired
+                    maxLength={20}
                     hint="RC for companies, BN for business names"
                     {...field("rcNumber")}
                 />
-                <AuthField label="Website (optional)" name="website" placeholder="e.g. yourcompany.com" icon={GlobeIcon} {...field("website")} />
+                <AuthField
+                    label="Website (optional)"
+                    name="website"
+                    placeholder="e.g. yourcompany.com"
+                    icon={GlobeIcon}
+                    maxLength={200}
+                    {...field("website")}
+                />
                 <div className="flex w-full flex-col gap-1">
                     <label htmlFor={industryId} className="text-xs text-neutral-800">
                         Industry
@@ -353,7 +362,15 @@ const RequestForm = ({
                         </p>
                     )}
                 </div>
-                <AuthField label="Your position" name="jobTitle" placeholder="e.g. Head of Commercial" icon={BriefcaseIcon} isRequired {...field("jobTitle")} />
+                <AuthField
+                    label="Your position"
+                    name="jobTitle"
+                    placeholder="e.g. Head of Commercial"
+                    icon={BriefcaseIcon}
+                    isRequired
+                    maxLength={120}
+                    {...field("jobTitle")}
+                />
             </div>
             <FormError message={formError} />
             <div className="flex">

@@ -136,6 +136,7 @@ export function normalizeRcNumber(input: string) {
 export function normalizeWebsite(input: string) {
     const value = input.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
     if (!value) return "";
+    if (value.length > 200) return null;
     return /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/.test(value) ? value : null;
 }
 

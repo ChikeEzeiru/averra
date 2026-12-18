@@ -160,10 +160,10 @@ export const VerificationDashboard = () => {
                                 <thead>
                                     <tr className="h-11 border-b border-neutral-100 text-xs/[18px] font-semibold text-neutral-500">
                                         <th className="w-full px-6 font-semibold whitespace-nowrap">Company name</th>
-                                        <th className="min-w-[200px] px-6 font-semibold whitespace-nowrap">Industry</th>
-                                        <th className="min-w-[200px] px-6 font-semibold whitespace-nowrap">Website</th>
-                                        <th className="min-w-[176px] px-6 font-semibold whitespace-nowrap">Date requested</th>
-                                        <th className="min-w-[144px] px-6 font-semibold whitespace-nowrap">Status</th>
+                                        <th className="min-w-[160px] px-6 font-semibold whitespace-nowrap">Industry</th>
+                                        <th className="min-w-[180px] px-6 font-semibold whitespace-nowrap">Website</th>
+                                        <th className="min-w-[160px] px-6 font-semibold whitespace-nowrap">Date requested</th>
+                                        <th className="min-w-[140px] px-6 font-semibold whitespace-nowrap">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -171,19 +171,21 @@ export const VerificationDashboard = () => {
                                         // The company name's link covers the whole row
                                         <tr
                                             key={request.id}
-                                            className="relative h-[72px] border-b border-neutral-100 text-neutral-600 transition duration-100 ease-linear hover:bg-neutral-50"
+                                            className="relative h-[72px] border-b border-neutral-100 text-neutral-600 transition-colors duration-100 ease-linear hover:bg-neutral-50"
                                         >
-                                            <td className="px-6 whitespace-nowrap">
+                                            <td className="max-w-[480px] min-w-[200px] px-6 py-3" title={request.registeredName}>
                                                 <Link
                                                     href={`/staff/requests/${request.id}`}
-                                                    className="text-neutral-800 outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus-ring"
+                                                    className="line-clamp-2 text-neutral-800 outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus-ring"
                                                 >
                                                     {request.registeredName}
                                                 </Link>
                                                 <span className="block text-xs text-neutral-500">{request.reference}</span>
                                             </td>
-                                            <td className="px-6 whitespace-nowrap">{request.industry}</td>
-                                            <td className="max-w-[240px] truncate px-6">{request.website ?? "—"}</td>
+                                            <td className="px-6">{request.industry}</td>
+                                            <td className="max-w-[180px] truncate px-6" title={request.website ?? undefined}>
+                                                {request.website ?? "—"}
+                                            </td>
                                             <td className="px-6 whitespace-nowrap">{shortDate.format(new Date(request.submittedAt))}</td>
                                             <td className="px-6">
                                                 <StatusBadge status={request.status} />

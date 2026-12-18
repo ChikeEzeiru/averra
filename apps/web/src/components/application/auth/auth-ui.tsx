@@ -16,14 +16,14 @@ export const primaryButton = cx(
     "bg-linear-to-b from-neutral-800 to-neutral-950",
     "shadow-[0_0_0_1px_var(--color-neutral-900),0_2px_4px_-1px_rgb(28_35_34/0.5)]",
     "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_-1px_1.2px_0.35px_var(--color-neutral-950),inset_0_0.5px_1px_0_rgb(255_255_255/0.15)]",
-    "transition duration-100 ease-linear hover:from-neutral-700 hover:to-neutral-900",
+    "transition-[--tw-gradient-from,--tw-gradient-to,transform] duration-150 ease-out hover:from-neutral-700 hover:to-neutral-900 pressed:scale-[0.97] active:scale-[0.97] motion-reduce:transform-none",
     "outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
 );
 
 /** White button with a neutral ring, for secondary actions next to a primary one. */
 export const secondaryButton = cx(
     "relative flex cursor-pointer items-center justify-center gap-1 rounded-xs bg-white px-3 py-2 text-sm font-semibold text-neutral-800",
-    "shadow-[0_1px_1px_rgb(0_0_0/0.05)] ring-1 ring-neutral-200 ring-inset transition duration-100 ease-linear hover:bg-neutral-50",
+    "shadow-[0_1px_1px_rgb(0_0_0/0.05)] ring-1 ring-neutral-200 ring-inset transition-[background-color,transform] duration-150 ease-out hover:bg-neutral-50 pressed:scale-[0.97] active:scale-[0.97] motion-reduce:transform-none",
     "outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
 );
 

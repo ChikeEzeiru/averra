@@ -39,6 +39,7 @@ const dateTime = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "shor
 
 /** Settings › Full access: ask the Averra team to approve the workspace, and follow the request. */
 export const AccessPage = ({ workspaceName, live }: { workspaceName: string; live: boolean }) => {
+    const router = useRouter();
     const [access, setAccess] = useState<Access | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -47,7 +48,10 @@ export const AccessPage = ({ workspaceName, live }: { workspaceName: string; liv
         if (!response?.ok) return setLoadError("Couldn't load your request. Refresh to try again.");
         setLoadError(null);
         setAccess(await response.json());
-    }, []);
+        // The sandbox banner lives in the app layout, which stays as it was when moving between pages.
+        // Refresh it so it matches what this page shows (the request may have changed since it rendered).
+        router.refresh();
+    }, [router]);
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- loading data on mount
@@ -216,7 +220,6 @@ const RequestForm = ({
     resubmitting: boolean;
     onSent: () => Promise<void>;
 }) => {
-    const router = useRouter();
     const { values, field, validateAll, showError } = useValidatedFields(rules, {
         registeredName: initial.registeredName ?? "",
         rcNumber: initial.rcNumber ?? "",
@@ -256,8 +259,7 @@ const RequestForm = ({
             else setFormError(message);
             return;
         }
-        // The banner reads the status from the server: refresh it along with this page.
-        router.refresh();
+        // Reloading the request also refreshes the banner
         await onSent();
     };
 

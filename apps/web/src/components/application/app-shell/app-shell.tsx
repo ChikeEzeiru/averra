@@ -3,6 +3,7 @@ import type { Account } from "@/lib/session";
 import { ContextDrawer } from "./context-drawer";
 import { Header } from "./header";
 import type { Platform } from "./platform";
+import { AccessWatcher } from "./access-watcher";
 import { accessStatusFor, SandboxBanner } from "./sandbox-banner";
 import { PlatformProvider } from "./shortcuts";
 import { Sidebar } from "./sidebar";
@@ -40,7 +41,11 @@ export const AppShell = ({
           <div className="flex h-[calc(100dvh-1rem)] flex-col overflow-clip rounded-xs bg-white">
             <Header account={account} />
             {account.workspace.mode === "sandbox" && (
-              <SandboxBanner status={accessStatusFor(account.workspace.access)} />
+              <>
+                <SandboxBanner status={accessStatusFor(account.workspace.access)} />
+                {/* Updates the banner when the Averra team decides, without a reload */}
+                <AccessWatcher mode={account.workspace.mode} access={account.workspace.access} />
+              </>
             )}
             <main className="min-h-px w-full flex-1 overflow-y-auto">
               {children}

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Fragment, useState } from "react";
+import { Fragment, createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Button as AriaButton, Link as AriaLink } from "react-aria-components";
 import { moduleForPath } from "./rail-modules";
@@ -10,81 +10,102 @@ import { useSidebar } from "./sidebar-state";
 
 export type Crumb = { label: string; href?: string };
 
-/** Trails longer than this (parents + current page, not counting the module icon) collapse their middle into "…". */
+type PageCrumbs = { title: string; trail: Crumb[] } | null;
+
+/**
+ * Lets the page's PageHeader tell the app header (which sits above the page, in the shell) what the
+ * current page is called and what its parents are. Outside the app shell (e.g. /staff) it does nothing.
+ */
+const PageCrumbsContext = createContext<{ page: PageCrumbs; setPage: (page: PageCrumbs) => void }>({ page: null, setPage: () => {} });
+
+export const PageCrumbsProvider = ({ children }: { children: ReactNode }) => {
+    const [page, setPage] = useState<PageCrumbs>(null);
+    return <PageCrumbsContext.Provider value={{ page, setPage }}>{children}</PageCrumbsContext.Provider>;
+};
+
+/**
+ * Trails of 4 steps or more collapse their middle into "…": the module (where you are) and the last two
+ * steps (this page and the one you'd go back to) stay; what's between them is the least useful.
+ */
 const MAX_VISIBLE = 3;
 
 const crumbFocus = "outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2";
 
 const Chevron = () => (
     <li aria-hidden className="flex shrink-0">
-        <img src="/ui/breadcrumb-chevron.svg" alt="" width={16} height={16} className="size-4" />
+        <img src="/ui/breadcrumb-chevron.svg" alt="" width={16} height={16} className="size-3.5 opacity-80" />
     </li>
 );
 
 /**
- * Breadcrumbs (Figma "Header section", node 235:2740; colours from "Breadcrumbs", 234:2474):
- * module icon › parents › current page, each a small button with 6px corners, 4px apart.
- * Module icon: 20px, neutral-400, 4px padding. Text crumbs: 8px × 4px padding, 14/20.
- * Parents neutral-400; "…" semibold neutral-500; current page medium graphite-700, no background,
- * −0.28px tracking, ligatures off. 16px chevrons (neutral-300).
+ * Breadcrumbs in the app header's left slot (Figma "Search and Context header", 256:13711):
+ * module › drawer item or parents › current page, in the header's 13.5px type.
+ * The module and parents are neutral-500 links; the current page is neutral-900.
+ *
+ * - A page reached from the drawer: module › drawer item (Setup › Users).
+ * - A sub-page with a trail: module › parents › page (Customers › Outlets › Lekki Mart).
+ * - A page with no drawer item (Settings › Full access), or the module's own page (Notifications).
  */
-const Breadcrumbs = ({ crumbs, current }: { crumbs: Crumb[]; current: string }) => {
-    const [expanded, setExpanded] = useState(false);
-    const railModule = moduleForPath(usePathname());
+export const HeaderBreadcrumbs = () => {
+    const pathname = usePathname();
+    const { page } = useContext(PageCrumbsContext);
     const { landingFor } = useSidebar();
-    const ModuleIcon = railModule?.icon;
+    const [expanded, setExpanded] = useState(false);
+    // Collapse again on the next page
+    const [expandedFor, setExpandedFor] = useState(pathname);
+    if (expandedFor !== pathname) {
+        setExpandedFor(pathname);
+        setExpanded(false);
+    }
+
+    const railModule = moduleForPath(pathname);
+    if (!railModule) return null;
+    const section = sectionByHref(railModule.href);
     // A module with a drawer opens its last-visited (or first) item, like its rail tab.
-    const moduleHref = railModule ? (sectionByHref(railModule.href) ? landingFor(railModule.href) : railModule.href) : "/";
-    const all = [...crumbs, { label: current }];
+    const moduleHref = section ? landingFor(railModule.href) : railModule.href;
+    const drawerItem = section?.items.find((item) => item.href === pathname || item.slugPath === pathname) ?? null;
+
+    let after: Crumb[];
+    if (page && page.trail.length > 0) after = [...page.trail, { label: page.title }];
+    else if (drawerItem) after = [{ label: drawerItem.label }];
+    else if (page && page.title !== railModule.label) after = [{ label: page.title }];
+    else after = [];
+
+    const all: Crumb[] = [{ label: railModule.label, href: after.length > 0 ? moduleHref : undefined }, ...after];
     const collapse = !expanded && all.length > MAX_VISIBLE;
-    // Collapsed: first parent, "…", current page (as in the design).
-    const shown: (Crumb | "ellipsis")[] = collapse ? [all[0], "ellipsis", all[all.length - 1]] : all;
+    // Collapsed: module, "…", parent, current page.
+    const shown: (Crumb | "ellipsis")[] = collapse ? [all[0], "ellipsis", all[all.length - 2], all[all.length - 1]] : all;
 
     return (
-        <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-1">
-                {railModule && ModuleIcon && (
-                    <li className="flex shrink-0">
-                        <AriaLink
-                            href={moduleHref}
-                            aria-label={railModule.label}
-                            className={`flex rounded-[6px] p-1 text-neutral-400 transition duration-100 ease-linear hover:text-neutral-600 ${crumbFocus}`}
-                        >
-                            {/* weight 2 at 20px = the design's 1.67px stroke */}
-                            <ModuleIcon size={20} />
-                        </AriaLink>
-                    </li>
-                )}
+        <nav aria-label="Breadcrumb" className="min-w-0">
+            <ol className="flex min-w-0 items-center gap-0.5">
                 {shown.map((crumb, i) => {
                     const isCurrent = i === shown.length - 1;
                     return (
                         <Fragment key={crumb === "ellipsis" ? "ellipsis" : `${crumb.label}-${i}`}>
-                            {(railModule || i > 0) && <Chevron />}
-                            <li className="flex shrink-0">
+                            {i > 0 && <Chevron />}
+                            <li className={isCurrent ? "flex min-w-0" : "flex shrink-0"}>
                                 {crumb === "ellipsis" ? (
                                     <AriaButton
                                         onPress={() => setExpanded(true)}
-                                        aria-label={`Show ${all.length - 2} more`}
-                                        className={`cursor-pointer rounded-[6px] px-2 py-1 text-sm font-semibold text-neutral-500 transition duration-100 ease-linear hover:text-neutral-700 ${crumbFocus}`}
+                                        aria-label={`Show ${all.length - 3} more`}
+                                        className={`cursor-pointer rounded-xs px-1 py-0.5 text-sm text-neutral-500 transition duration-100 ease-linear hover:text-neutral-800 ${crumbFocus}`}
                                     >
                                         …
                                     </AriaButton>
                                 ) : isCurrent ? (
-                                    <span
-                                        aria-current="page"
-                                        className="rounded-[6px] px-2 py-1 text-sm font-medium tracking-[-0.28px] whitespace-nowrap text-graphite-700 [font-feature-settings:'ss01','liga'_0]"
-                                    >
+                                    <span aria-current="page" title={crumb.label} className="truncate px-1 py-0.5 text-sm text-neutral-900">
                                         {crumb.label}
                                     </span>
                                 ) : crumb.href ? (
                                     <AriaLink
                                         href={crumb.href}
-                                        className={`rounded-[6px] px-2 py-1 text-sm whitespace-nowrap text-neutral-400 transition duration-100 ease-linear hover:text-neutral-600 ${crumbFocus}`}
+                                        className={`rounded-xs px-1 py-0.5 text-sm whitespace-nowrap text-neutral-500 transition duration-100 ease-linear hover:text-neutral-800 ${crumbFocus}`}
                                     >
                                         {crumb.label}
                                     </AriaLink>
                                 ) : (
-                                    <span className="px-2 py-1 text-sm whitespace-nowrap text-neutral-400">{crumb.label}</span>
+                                    <span className="px-1 py-0.5 text-sm whitespace-nowrap text-neutral-500">{crumb.label}</span>
                                 )}
                             </li>
                         </Fragment>
@@ -96,25 +117,26 @@ const Breadcrumbs = ({ crumbs, current }: { crumbs: Crumb[]; current: string }) 
 };
 
 /**
- * Top of every page body: the page title (with room for actions on the right), and breadcrumbs
- * above it on sub-pages only.
+ * Top of every page body: the page title, with room for actions on the right. The breadcrumbs for
+ * the page live in the app header; this passes them up.
  *
- * Pages reached straight from the rail or drawer (Outlets, Settings, …) show just the title: the rail
- * and drawer already say where you are. Sub-pages you click into from them (e.g. an outlet's detail
- * page) pass their parents in `trail`, and the breadcrumbs appear: module icon › parents › this page.
- *
- * @param title    the current page: the page's h1 (and the breadcrumbs' last step on sub-pages)
- * @param trail    this page's parents below the module, for sub-pages
+ * @param title    the current page: the page's h1 (and the breadcrumbs' last step)
+ * @param trail    this page's parents below the module, for sub-pages you click into
  *                 (e.g. [{ label: "Outlets", href: "/customers/outlets" }] above "Lekki Mart")
  * @param actions  buttons for the title row's right-hand side, e.g. "Add outlet"
  */
-export const PageHeader = ({ title, trail = [], actions }: { title: string; trail?: Crumb[]; actions?: ReactNode }) => {
-    const isSubPage = trail.length > 0;
+export const PageHeader = ({ title, trail, actions }: { title: string; trail?: Crumb[]; actions?: ReactNode }) => {
+    const { setPage } = useContext(PageCrumbsContext);
+    // Compare by content so a new [] each render doesn't loop
+    const trailKey = JSON.stringify(trail ?? []);
+    useEffect(() => {
+        setPage({ title, trail: JSON.parse(trailKey) as Crumb[] });
+        return () => setPage(null);
+    }, [setPage, title, trailKey]);
 
     return (
-        // Figma "Page header": 32px side padding, 16px between the breadcrumbs and the title row.
+        // Figma "Page header": 32px side padding.
         <div className="flex flex-col gap-4 px-8 pt-6">
-            {isSubPage && <Breadcrumbs crumbs={trail} current={title} />}
             {/* Title row wraps actions below the title when space runs out (20px row gap, 16px column gap). */}
             <div className="flex flex-wrap items-start gap-x-4 gap-y-5">
                 <h1 className="min-w-80 flex-1 text-display-xs font-medium text-neutral-900">{title}</h1>

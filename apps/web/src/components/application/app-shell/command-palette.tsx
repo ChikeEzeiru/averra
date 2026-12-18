@@ -58,7 +58,7 @@ export const CommandPalette = ({ isOpen, onOpenChange }: { isOpen: boolean; onOp
         >
             <Modal
                 className={cx(
-                    "w-full max-w-[560px] overflow-hidden rounded-[6px] bg-white shadow-xl ring-1 ring-neutral-200",
+                    "w-full max-w-[720px] overflow-hidden rounded-[6px] bg-white shadow-xl ring-1 ring-neutral-200",
                     "entering:animate-in entering:zoom-in-[0.98] entering:duration-150 entering:ease-out",
                     "exiting:animate-out exiting:zoom-out-[0.98] exiting:duration-100",
                     "motion-reduce:animate-none",

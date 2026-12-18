@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Account } from "@/lib/session";
 import { ContextDrawer } from "./context-drawer";
 import { Header } from "./header";
+import { PageCrumbsProvider } from "./page-header";
 import type { Platform } from "./platform";
 import { AccessWatcher } from "./access-watcher";
 import { accessStatusFor, SandboxBanner } from "./sandbox-banner";
@@ -34,25 +35,32 @@ export const AppShell = ({
       initialLastItems={initialLastItems}
       userId={account.user.id}
     >
-      <div className="flex min-h-dvh bg-neutral-50">
-        <Sidebar />
-        <ContextDrawer />
-        <div className="min-w-0 flex-1 py-2 pr-2">
-          <div className="flex h-[calc(100dvh-1rem)] flex-col overflow-clip rounded-xs bg-white">
-            <Header account={account} />
-            {account.workspace.mode === "sandbox" && (
-              <>
-                <SandboxBanner status={accessStatusFor(account.workspace.access)} />
-                {/* Updates the banner when the Averra team decides, without a reload */}
-                <AccessWatcher mode={account.workspace.mode} access={account.workspace.access} />
-              </>
-            )}
-            <main className="min-h-px w-full flex-1 overflow-y-auto">
-              {children}
-            </main>
+      <PageCrumbsProvider>
+        <div className="flex min-h-dvh bg-neutral-50">
+          <Sidebar />
+          <ContextDrawer />
+          <div className="min-w-0 flex-1 py-2 pr-2">
+            <div className="flex h-[calc(100dvh-1rem)] flex-col overflow-clip rounded-xs bg-white">
+              <Header account={account} />
+              {account.workspace.mode === "sandbox" && (
+                <>
+                  <SandboxBanner
+                    status={accessStatusFor(account.workspace.access)}
+                  />
+                  {/* Updates the banner when the Averra team decides, without a reload */}
+                  <AccessWatcher
+                    mode={account.workspace.mode}
+                    access={account.workspace.access}
+                  />
+                </>
+              )}
+              <main className="min-h-px w-full flex-1 overflow-y-auto">
+                {children}
+              </main>
+            </div>
           </div>
         </div>
-      </div>
+      </PageCrumbsProvider>
     </SidebarProvider>
   </PlatformProvider>
 );

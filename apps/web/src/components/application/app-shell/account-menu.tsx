@@ -14,7 +14,7 @@ import {
 } from "react-aria-components";
 import { Tooltip } from "@/components/base/tooltip/tooltip";
 import type { AppIcon } from "@/components/icons";
-import { BuildingIcon, LogOutIcon, UserCircleIcon, UserIcon } from "@/components/icons";
+import { LogOutIcon, UserCircleIcon, UserIcon } from "@/components/icons";
 import { WORKSPACE_KEY } from "@/components/application/auth/storage-keys";
 import { apiPost } from "@/lib/api";
 import type { Account } from "@/lib/session";
@@ -32,7 +32,7 @@ const Item = ({ href, onAction, icon: Icon, children }: { href?: string; onActio
 
 /**
  * Avatar in the header: a menu (the Linear / Vercel / Stripe pattern) with who's signed in,
- * personal account settings, workspace settings, and log out.
+ * personal account settings, and log out. Workspace items live in the workspace menu beside it.
  */
 export const AccountMenu = ({ user, triggerClassName, staff = false }: { user: Account["user"]; triggerClassName: string; staff?: boolean }) => {
     const router = useRouter();
@@ -59,16 +59,13 @@ export const AccountMenu = ({ user, triggerClassName, staff = false }: { user: A
                             <span className="truncate text-xs text-neutral-500">{user.email}</span>
                         </AriaHeader>
                     </AriaMenuSection>
-                    {/* Staff have no workspace settings: they only use /staff */}
+                    {/* Staff only use /staff, so they have no account settings page */}
                     {!staff && (
                         <>
                             <AriaSeparator className="my-1 h-px bg-neutral-200" />
                             <AriaMenuSection>
                                 <Item href="/settings/account" icon={UserIcon}>
                                     Account settings
-                                </Item>
-                                <Item href="/settings" icon={BuildingIcon}>
-                                    Workspace settings
                                 </Item>
                             </AriaMenuSection>
                         </>

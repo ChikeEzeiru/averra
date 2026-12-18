@@ -17,16 +17,16 @@
     --font-weight-medium: 500;
     --font-weight-semibold: 550;
 
-    /* Type scale from Linear's app (measured in the signed-in app, Dec 2026). Compact: 13px is the everyday UI
-       size, 15px is for reading. Sizes not listed keep Untitled UI's values (lg 18, xl 20, display-md 36).
+    /* Type scale from Linear's app (measured in the signed-in app, Dec 2026). Compact: 13.5px is the everyday UI
+       size (Linear uses 13; Averra rounds up half a pixel for legibility), 15px is for reading. Sizes not listed keep Untitled UI's values (lg 18, xl 20, display-md 36).
        11  text-2xs     tiny labels: counts, avatar initials, keyboard hints
        12  text-xs      secondary text: descriptions, hints, section labels, metadata, small buttons
-       13  text-sm      everyday UI: navigation, list rows, form labels and fields, setting names
+       13.5 text-sm     everyday UI: navigation, list rows, form labels and fields, setting names
        15  text-md      reading text and section headings
        24  display-xs   page titles */
     --text-2xs: 11px;
     --text-2xs--line-height: 16px;
-    --text-sm: 13px;
+    --text-sm: 13.5px;
     --text-sm--line-height: 20px;
     --text-md: 15px;
     --text-md--line-height: 24px;

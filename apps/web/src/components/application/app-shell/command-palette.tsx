@@ -95,7 +95,7 @@ export const CommandPalette = ({ isOpen, onOpenChange }: { isOpen: boolean; onOp
                                                 textValue={`${entry.label} ${group.title}`}
                                                 className={cx(
                                                     "flex cursor-pointer items-center gap-3 rounded-xs px-2 py-2 text-sm text-neutral-900 outline-none",
-                                                    "focus:bg-neutral-100 hover:bg-neutral-100",
+                                                    "focus:bg-neutral-50 hover:bg-neutral-50",
                                                 )}
                                             >
                                                 <Icon size={18} className="shrink-0 text-neutral-500" />

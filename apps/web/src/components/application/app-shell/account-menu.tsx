@@ -23,7 +23,7 @@ const Item = ({ href, onAction, icon: Icon, children }: { href?: string; onActio
     <AriaMenuItem
         href={href}
         onAction={onAction}
-        className="flex cursor-pointer items-center gap-2 rounded-xs px-2 py-1.5 text-sm text-neutral-800 outline-none data-focused:bg-neutral-100"
+        className="flex cursor-pointer items-center gap-2 rounded-xs px-2 py-1.5 text-sm text-neutral-800 outline-none data-focused:bg-neutral-50"
     >
         <Icon size={16} weight={1.5} className="shrink-0 text-neutral-500" />
         {children}

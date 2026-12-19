@@ -64,11 +64,16 @@ const DrawerPanel = ({ section, mode }: { section: SidebarSection; mode: "inline
                                 className={cx(
                                     "flex w-full items-center gap-2 overflow-clip rounded-xs px-2 py-2.5 outline-focus-ring transition duration-100 ease-linear",
                                     "hover:bg-neutral-100 focus-visible:outline-2 focus-visible:-outline-offset-2",
-                                    // Selected item: same fill + 1px inset border as the active rail tab
-                                    "current:bg-neutral-100 current:ring-1 current:ring-neutral-200 current:ring-inset",
+                                    // Selected item: same as the active rail tab (white with a 1px neutral-100 border, drawn inside)
+                                    "current:bg-white current:ring-1 current:ring-neutral-100 current:ring-inset",
                                 )}
                             >
-                                <img src="/ui/placeholder-icon.svg" alt="" width={18} height={18} className="size-[18px] shrink-0" />
+                                {item.icon ? (
+                                    <item.icon size={18} className={cx("shrink-0", isCurrent ? "text-neutral-900" : "text-neutral-500")} />
+                                ) : (
+                                    // No icon drawn for this item yet
+                                    <img src="/ui/placeholder-icon.svg" alt="" width={18} height={18} className="size-[18px] shrink-0" />
+                                )}
                                 <span
                                     className={cx(
                                         "text-sm tracking-[-0.28px] whitespace-nowrap [font-feature-settings:'ss01','liga'_0]",

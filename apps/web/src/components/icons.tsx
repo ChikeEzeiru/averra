@@ -2,6 +2,12 @@ import { forwardRef } from "react";
 import type { ComponentType, RefAttributes } from "react";
 import * as Blohon from "@/components/blohon-icons";
 import type { IconProps } from "@/components/blohon-icons";
+import { CatalogueIcon as PresetCatalogue } from "@/components/blohon-icons/preset/icons/catalogue";
+import { EyeLockIcon as PresetEyeLock } from "@/components/blohon-icons/preset/icons/eye-lock";
+import { HierarchyIcon as PresetHierarchy } from "@/components/blohon-icons/preset/icons/hierarchy";
+import { Movements2Icon as PresetMovements } from "@/components/blohon-icons/preset/icons/movements-2";
+import { ReturnsIcon as PresetReturns } from "@/components/blohon-icons/preset/icons/returns";
+import { StockLocation2Icon as PresetStockLocation } from "@/components/blohon-icons/preset/icons/stock-location-2";
 
 /**
  * Averra's icon set: Blohon Icons with the app-wide settings applied.
@@ -62,3 +68,38 @@ export const UserCircleIcon = withDefaults(Blohon.UserCircleIcon, "UserCircleIco
 export const PlusIcon = withDefaults(Blohon.PlusIcon, "PlusIcon");
 export const UserIcon = withDefaults(Blohon.UserIcon, "UserIcon");
 export const UsersIcon = withDefaults(Blohon.UsersIcon, "UsersIcon");
+
+// Context drawer items (sidebar-sections.ts)
+export const BarChartIcon = withDefaults(Blohon.BarChartIcon, "BarChartIcon");
+export const ExceptionsIcon = withDefaults(Blohon.ExceptionsIcon, "ExceptionsIcon");
+export const DistributorIcon = withDefaults(Blohon.DistributorIcon, "DistributorIcon");
+export const StoreIcon = withDefaults(Blohon.StoreIcon, "StoreIcon");
+export const TerritoriesIcon = withDefaults(Blohon.TerritoriesIcon, "TerritoriesIcon");
+export const TargetIcon = withDefaults(Blohon.TargetIcon, "TargetIcon");
+export const RepresentativesIcon = withDefaults(Blohon.RepresentativesIcon, "RepresentativesIcon");
+export const ScheduleIcon = withDefaults(Blohon.ScheduleIcon, "ScheduleIcon");
+export const VisitActivityIcon = withDefaults(Blohon.VisitActivityIcon, "VisitActivityIcon");
+export const SalesIcon = withDefaults(Blohon.SalesIcon, "SalesIcon");
+export const OrdersIcon = withDefaults(Blohon.OrdersIcon, "OrdersIcon");
+export const DeliveryIcon = withDefaults(Blohon.DeliveryIcon, "DeliveryIcon");
+export const CountsIcon = withDefaults(Blohon.CountsIcon, "CountsIcon");
+export const AdjustmentsIcon = withDefaults(Blohon.AdjustmentsIcon, "AdjustmentsIcon");
+export const ReceivablesIcon = withDefaults(Blohon.ReceivablesIcon, "ReceivablesIcon");
+export const PaymentRecordsIcon = withDefaults(Blohon.PaymentRecordsIcon, "PaymentRecordsIcon");
+export const LibraryIcon = withDefaults(Blohon.LibraryIcon, "LibraryIcon");
+export const BookmarkIcon = withDefaults(Blohon.BookmarkIcon, "BookmarkIcon");
+export const ExportIcon = withDefaults(Blohon.ExportIcon, "ExportIcon");
+export const AiReportIcon = withDefaults(Blohon.AiReportIcon, "AiReportIcon");
+export const RolesIcon = withDefaults(Blohon.RolesIcon, "RolesIcon");
+export const WorkflowIcon = withDefaults(Blohon.WorkflowIcon, "WorkflowIcon");
+export const IntegrationsIcon = withDefaults(Blohon.IntegrationsIcon, "IntegrationsIcon");
+export const AuditIcon = withDefaults(Blohon.AuditIcon, "AuditIcon");
+
+// Newer icons from the Blohon "averra" preset export (blohon-icons/preset). Averra's settings are already drawn in,
+// so they skip withDefaults; they only take size, color, title and weight 2 or 1.5.
+export const CatalogueIcon = PresetCatalogue as AppIcon;
+export const EyeLockIcon = PresetEyeLock as AppIcon;
+export const HierarchyIcon = PresetHierarchy as AppIcon;
+export const MovementsIcon = PresetMovements as AppIcon;
+export const ReturnsIcon = PresetReturns as AppIcon;
+export const StockLocationIcon = PresetStockLocation as AppIcon;

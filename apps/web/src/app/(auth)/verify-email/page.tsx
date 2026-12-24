@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirectIfSignedIn } from "@/lib/session";
 import { redirect } from "next/navigation";
-import { AuthIntro } from "@/components/application/auth/auth-ui";
+import { AuthIntro, TextLink } from "@/components/application/auth/auth-ui";
 import { LegalNote } from "@/components/application/auth/legal-note";
 import { VerifyEmailForm } from "@/components/application/auth/verify-email-form";
 
@@ -25,7 +25,11 @@ export default async function VerifyEmailPage({ searchParams }: PageProps<"/veri
             <div className="flex flex-col gap-8">
                 <AuthIntro title="Verify your email">
                     <p>
-                        Kindly fill the input below with the code sent to your email <span className="font-bold text-neutral-700">{maskEmail(email)}</span>
+                        Kindly fill the input below with the code sent to your email <span className="font-bold text-neutral-700">{maskEmail(email)}</span>{" "}
+                        {/* Unfinished sign-ups don't hold a company name, so the same one works again */}
+                        <TextLink href="/signup" aria-label="Change email" className="underline">
+                            Change
+                        </TextLink>
                     </p>
                 </AuthIntro>
                 <VerifyEmailForm email={email} />

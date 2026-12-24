@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import Link from "next/link";
+import type { ComponentProps, ReactNode, Ref } from "react";
 import { FieldError as AriaFieldError, Input as AriaInput, Label as AriaLabel, Text as AriaText, TextField as AriaTextField } from "react-aria-components";
 import type { TextFieldProps as AriaTextFieldProps } from "react-aria-components";
 import type { AppIcon } from "@/components/icons";
@@ -111,3 +112,6 @@ export const PasswordToggle = ({ shown, onToggle }: { shown: boolean; onToggle: 
 /** Quiet text button used for secondary actions ("Change", "Resend code"). */
 export const textButton =
     "cursor-pointer rounded-xs font-medium text-neutral-900 underline-offset-2 outline-focus-ring hover:underline focus-visible:outline-2 disabled:cursor-default disabled:text-neutral-500 disabled:no-underline";
+
+/** A link that looks like textButton. A component because server pages can't read the class string from this client file. */
+export const TextLink = ({ className, ...props }: ComponentProps<typeof Link>) => <Link {...props} className={cx(textButton, className)} />;

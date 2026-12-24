@@ -1,4 +1,4 @@
-import { accessRequests, and, createDb, eq, like, or, sql, users, workspaces } from "@averra/db";
+import { accessRequests, and, createDb, eq, like, notExists, or, sql, users, workspaces } from "@averra/db";
 import { Hono } from "hono";
 import { isPersonalEmail, normalizeEmail, normalizeSlug, PASSWORD_MAX, PASSWORD_MIN, slugFromCompany, usernameFromName, usernameProblem } from "../rules";
 import { createAuth } from "./auth";
@@ -9,7 +9,11 @@ import type { AccountEnv } from "./http";
 /** Web-app cookies that belong to the signed-in person and go when they log out (see apps/web sidebar-cookie.ts). */
 const SIGN_OUT_CLEARS = ["averra-sidebar", "averra-last-items"];
 
-/** "lafarge", or "lafarge-2" if that's taken, and so on. */
+/**
+ * "lafarge", or "lafarge-2" if that's taken, and so on. A sign-up nobody has verified doesn't get to
+ * keep "lafarge": it moves to the numbered handle instead, so starting again (say, after a typo in the
+ * email) gives the clean one. It's moved, not deleted, so its code still works.
+ */
 async function uniqueSlug(db: ReturnType<typeof createDb>, base: string) {
     const taken = new Set(
         (
@@ -22,7 +26,21 @@ async function uniqueSlug(db: ReturnType<typeof createDb>, base: string) {
     // "averra" is the Averra team's own workspace
     taken.add("averra");
     if (!taken.has(base)) return base;
-    for (let n = 2; ; n++) if (!taken.has(`${base}-${n}`)) return `${base}-${n}`;
+    let n = 2;
+    while (taken.has(`${base}-${n}`)) n++;
+    const numbered = `${base}-${n}`;
+
+    // One statement, so an account verified a moment ago can't lose its handle
+    const verifiedMember = db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.workspaceId, workspaces.id), eq(users.emailVerified, true)));
+    const moved = await db
+        .update(workspaces)
+        .set({ slug: numbered })
+        .where(and(eq(workspaces.slug, base), eq(workspaces.internal, false), notExists(verifiedMember)))
+        .returning({ id: workspaces.id });
+    return moved.length > 0 ? base : numbered;
 }
 
 /** The admin's username: their name without spaces, else the start of their email. */

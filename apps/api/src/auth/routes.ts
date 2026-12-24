@@ -2,8 +2,8 @@ import { accessRequests, and, createDb, eq, like, or, sql, users, workspaces } f
 import { Hono } from "hono";
 import { isPersonalEmail, normalizeEmail, normalizeSlug, PASSWORD_MAX, PASSWORD_MIN, slugFromCompany, usernameFromName, usernameProblem } from "../rules";
 import { createAuth } from "./auth";
-import { alreadyRegisteredEmail, sendEmail } from "./email";
-import { cookiesOnly, EMAIL_PATTERN, fail, forwardHeaders, readBody } from "./http";
+import { alreadyRegisteredEmail, joinRequestEmail, sendEmail } from "./email";
+import { cookiesOnly, EMAIL_PATTERN, fail, forwardHeaders, readBody, clientIp } from "./http";
 import type { AccountEnv } from "./http";
 
 /** Web-app cookies that belong to the signed-in person and go when they log out (see apps/web sidebar-cookie.ts). */
@@ -12,9 +12,12 @@ const SIGN_OUT_CLEARS = ["averra-sidebar", "averra-last-items"];
 /** "lafarge", or "lafarge-2" if that's taken, and so on. */
 async function uniqueSlug(db: ReturnType<typeof createDb>, base: string) {
     const taken = new Set(
-        (await db.select({ slug: workspaces.slug }).from(workspaces).where(or(eq(workspaces.slug, base), like(workspaces.slug, `${base}-%`)))).map(
-            (r) => r.slug,
-        ),
+        (
+            await db
+                .select({ slug: workspaces.slug })
+                .from(workspaces)
+                .where(or(eq(workspaces.slug, base), like(workspaces.slug, `${base}-%`)))
+        ).map((r) => r.slug),
     );
     // "averra" is the Averra team's own workspace
     taken.add("averra");
@@ -31,6 +34,28 @@ function initialUsername(name: string, email: string) {
     return `user${crypto.getRandomValues(new Uint32Array(1))[0]! % 100000}`;
 }
 
+/**
+ * A customer workspace with this name (ignoring case and extra spaces) that someone has finished
+ * setting up. Unfinished sign-ups don't count: they're replaced when someone starts again.
+ */
+async function findWorkspaceByName(db: ReturnType<typeof createDb>, name: string) {
+    const normalized = name.trim().replace(/\s+/g, " ").toLowerCase();
+    if (!normalized) return null;
+    const [match] = await db
+        .select({ id: workspaces.id, name: workspaces.name })
+        .from(workspaces)
+        .innerJoin(users, eq(users.workspaceId, workspaces.id))
+        .where(
+            and(
+                eq(sql`lower(regexp_replace(trim(${workspaces.name}), '\\s+', ' ', 'g'))`, normalized),
+                eq(workspaces.internal, false),
+                eq(users.emailVerified, true),
+            ),
+        )
+        .limit(1);
+    return match ?? null;
+}
+
 export const authRoutes = new Hono<AccountEnv>()
     // Better Auth's own sign-up and code sign-in are off: accounts belong to workspaces (see below),
     // and every sign-in needs the password.
@@ -39,14 +64,18 @@ export const authRoutes = new Hono<AccountEnv>()
     .on(["GET", "POST"], "/api/auth/*", (c) => createAuth(c.env).handler(c.req.raw))
 
     /**
-     * Create a workspace and its first admin. Answers the same way whether or not the email is
-     * already registered, so the form can't be used to find out who has an account; an existing
-     * owner gets an email about the attempt instead.
+     * Create a workspace and its first admin. An email that already has a verified account gets a
+     * clear "log in instead" answer (and its owner an email about the attempt). Because that tells
+     * people who has an account, sign-up attempts are rate-limited per IP.
      */
     .post("/api/signup", async (c) => {
+        const limit = await c.env.SIGNUP_LIMITER?.limit({ key: clientIp(c.req.raw.headers) });
+        if (limit && !limit.success) return c.json({ error: { code: "rate_limited", message: "Too many attempts. Wait a minute and try again." } }, 429);
         const body = await readBody(c);
         const company = String(body.company ?? "").trim();
-        const name = String(body.name ?? "").trim().replace(/\s+/g, " ");
+        const name = String(body.name ?? "")
+            .trim()
+            .replace(/\s+/g, " ");
         const email = normalizeEmail(String(body.email ?? ""));
         const password = String(body.password ?? "");
 
@@ -66,8 +95,10 @@ export const authRoutes = new Hono<AccountEnv>()
 
         if (existing?.verified) {
             await sendEmail(c.env, { to: email, ...alreadyRegisteredEmail(existing.workspaceName) });
-            return c.json({ ok: true, email });
+            return fail(c, 409, "email_registered", "This email already has an Averra account.", "email");
         }
+        if (await findWorkspaceByName(db, company)) return fail(c, 409, "workspace_taken", "Workspace name already exists.", "company");
+
         // An unfinished sign-up (never verified) is replaced, so a typo in the company name can be fixed by starting again.
         if (existing && existing.role === "admin") await db.delete(workspaces).where(eq(workspaces.id, existing.workspaceId));
 
@@ -83,6 +114,36 @@ export const authRoutes = new Hono<AccountEnv>()
             throw error;
         }
         return c.json({ ok: true, email });
+    })
+
+    /**
+     * Someone whose company name was taken at sign-up asks to join that workspace. Its admins get an
+     * email and decide whether to invite them. Answers the same way whatever happens, so it reveals
+     * nothing about the workspace or its admins; rate-limited with sign-up.
+     */
+    .post("/api/join-requests", async (c) => {
+        const limit = await c.env.SIGNUP_LIMITER?.limit({ key: clientIp(c.req.raw.headers) });
+        if (limit && !limit.success) return c.json({ error: { code: "rate_limited", message: "Too many attempts. Wait a minute and try again." } }, 429);
+        const body = await readBody(c);
+        const company = String(body.company ?? "").trim();
+        const name = String(body.name ?? "")
+            .trim()
+            .replace(/\s+/g, " ");
+        const email = normalizeEmail(String(body.email ?? ""));
+        if (!name) return fail(c, 400, "name_required", "You've not entered your full name", "name");
+        if (!EMAIL_PATTERN.test(email)) return fail(c, 400, "email_invalid", "Enter a valid email, like elsa@company.com", "email");
+        if (isPersonalEmail(email, c.env.PERSONAL_EMAIL_ALLOWLIST)) return fail(c, 400, "email_personal", "Use your work email, not a personal one", "email");
+
+        const db = createDb(c.env.DATABASE_URL);
+        const workspace = await findWorkspaceByName(db, company);
+        if (workspace) {
+            const admins = await db
+                .select({ email: users.email })
+                .from(users)
+                .where(and(eq(users.workspaceId, workspace.id), eq(users.role, "admin"), eq(users.emailVerified, true)));
+            for (const admin of admins) await sendEmail(c.env, { to: admin.email, ...joinRequestEmail({ name, email, workspace: workspace.name }) });
+        }
+        return c.json({ ok: true });
     })
 
     /**

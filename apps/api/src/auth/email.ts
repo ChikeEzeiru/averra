@@ -61,6 +61,15 @@ export function alreadyRegisteredEmail(workspaceName: string) {
     return { subject: "You already have an Averra account", text: lines.join("\n\n"), html: layout(lines) };
 }
 
+/** To a workspace's admins: someone signing up found their company name taken and asked to join instead. */
+export function joinRequestEmail({ name, email, workspace }: { name: string; email: string; workspace: string }) {
+    const lines = [
+        `${name} (${email}) tried to create an Averra workspace for ${workspace}, found that it already exists, and asked to join it.`,
+        "If they work with you, invite them from Setup › Users in Averra. If you don't know them, you can ignore this email.",
+    ];
+    return { subject: `${name} asked to join ${workspace} on Averra`, text: lines.join("\n\n"), html: layout(lines) };
+}
+
 /** An invitation to join a workspace. `link` opens the accept page. */
 export function inviteEmail({ inviter, workspace, role, link }: { inviter: string; workspace: string; role: string; link: string }) {
     const intro = `${inviter} has invited you to join the ${workspace} workspace on Averra as ${/^[aeiou]/i.test(role) ? "an" : "a"} ${role}.`;
@@ -95,7 +104,11 @@ export const accessReceivedEmail = (workspace: string, reference: string, link: 
 export const accessInfoNeededEmail = (workspace: string, reference: string, message: string, link: string) =>
     noticeEmail(
         `Averra needs a few more details for ${workspace}`,
-        [`We're reviewing ${workspace}'s request for full access (reference ${reference}) and need a little more from you:`, message, "Update your request and we'll pick it up again straight away."],
+        [
+            `We're reviewing ${workspace}'s request for full access (reference ${reference}) and need a little more from you:`,
+            message,
+            "Update your request and we'll pick it up again straight away.",
+        ],
         { label: "Update request", link },
     );
 

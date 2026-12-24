@@ -10,6 +10,7 @@ import { apiPost } from "@/lib/api";
 import { WORKSPACE_KEY } from "./storage-keys";
 import { cx } from "@/utils/cx";
 import { AuthField, FormError, PasswordToggle, primaryButton, textButton } from "./auth-ui";
+import { useEnterApp } from "./auth-shell";
 import { useValidatedFields } from "./use-validated-fields";
 import { validateIdentifier, validateSignInPassword, validateWorkspace } from "./validation";
 
@@ -26,13 +27,16 @@ const safeNext = (next: string | null) => (next && next.startsWith("/") && !next
  */
 export const SignInForm = () => {
     const router = useRouter();
-    const next = safeNext(useSearchParams().get("next"));
+    const enterApp = useEnterApp();
+    const params = useSearchParams();
+    const next = safeNext(params.get("next"));
     const [step, setStep] = useState<"identify" | "password">("identify");
     const [showPassword, setShowPassword] = useState(false);
     const [pending, setPending] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
 
-    const who = useValidatedFields({ identifier: validateIdentifier });
+    // ?email= (from sign-up's "Log in instead") fills in the first step.
+    const who = useValidatedFields({ identifier: validateIdentifier }, { identifier: params.get("email") ?? "" });
     const identifier = who.values.identifier.trim();
     const byUsername = !isEmail(identifier);
     const secret = useValidatedFields({
@@ -61,8 +65,7 @@ export const SignInForm = () => {
         const result = await apiPost("/api/sign-in", { identifier, workspace: byUsername ? workspace : undefined, password: secret.values.password });
         if (result.ok) {
             if (byUsername) window.localStorage.setItem(WORKSPACE_KEY, workspace);
-            router.replace(next);
-            router.refresh();
+            enterApp(next);
             return;
         }
         setPending(false);

@@ -20,7 +20,7 @@ export const ACCESS_HREF = "/settings/access";
  * Averra team has asked for more details; danger tone once the request has been declined.
  */
 const STATES: Record<AccessStatus, { tone: "warning" | "info" | "danger"; message: string; action: string }> = {
-    not_requested: { tone: "warning", message: "SANDBOX: You are viewing demo data.", action: "Request Full Access" },
+    not_requested: { tone: "warning", message: "SANDBOX: You are viewing demo data until your workspace is approved.", action: "Request Full Access" },
     under_review: {
         tone: "warning",
         message: "SANDBOX: We're reviewing your request. Expect a reply within 24–48 business hours.",

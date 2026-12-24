@@ -5,6 +5,19 @@
  * semantic token (bg-secondary, text-primary, fg-quaternary, …) that references them.
  */
 @theme {
+    /* Wrong verification code: a short side-to-side shake (code-input.tsx) */
+    --animate-shake: shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    @keyframes shake {
+        20%,
+        60% {
+            transform: translateX(-6px);
+        }
+        40%,
+        80% {
+            transform: translateX(6px);
+        }
+    }
+
     --font-body: var(--font-google-sans-flex, "Google Sans Flex"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     --font-display: var(--font-google-sans-flex, "Google Sans Flex"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     /* Google Sans Flex stylistic set 1 = single-storey "a" (it changes no other glyph). Applied on <html> by
@@ -59,6 +72,7 @@
     --color-tangerine-900: #552700;
     --color-tangerine-950: #381700;
 
+    --color-neutral-25: #f9fbfb;
     --color-neutral-50: #f5f7f7;
     --color-neutral-100: #ebf0ef;
     --color-neutral-200: #d7e0df;

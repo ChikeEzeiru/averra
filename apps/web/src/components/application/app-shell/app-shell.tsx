@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { cx } from "@/utils/cx";
+import { ArrivalDone } from "./arrival-done";
 import type { Account } from "@/lib/session";
 import { ContextDrawer } from "./context-drawer";
 import { Header } from "./header";
@@ -22,12 +24,15 @@ export const AppShell = ({
   initialCollapsed,
   initialLastItems,
   initialPlatform,
+  arriving = false,
 }: {
   account: Account;
   children: ReactNode;
   initialCollapsed: boolean | null;
   initialLastItems: LastItems;
   initialPlatform: Platform;
+  /** Just signed in or verified: the auth panel has morphed into the page panel, so fade everything else in around it. */
+  arriving?: boolean;
 }) => (
   <PlatformProvider initialPlatform={initialPlatform}>
     <SidebarProvider
@@ -36,11 +41,25 @@ export const AppShell = ({
       userId={account.user.id}
     >
       <PageCrumbsProvider>
-        <div className="flex min-h-dvh bg-neutral-50">
+        <div
+          className={cx(
+            "flex min-h-dvh bg-neutral-50",
+            // Rail and drawer fade in; the white panel is already in place
+            arriving &&
+              "[&>*:not(:last-child)]:animate-in [&>*:not(:last-child)]:fade-in [&>*:not(:last-child)]:duration-300 [&>*:not(:last-child)]:ease-out",
+          )}
+        >
+          {arriving && <ArrivalDone />}
           <Sidebar />
           <ContextDrawer />
           <div className="min-w-0 flex-1 py-2 pr-2">
-            <div className="flex h-[calc(100dvh-1rem)] flex-col overflow-clip rounded-xs bg-white">
+            <div
+              className={cx(
+                "flex h-[calc(100dvh-1rem)] flex-col overflow-clip rounded-xs bg-white",
+                // …and so does what's inside the panel
+                arriving && "*:animate-in *:fade-in *:duration-300 *:ease-out",
+              )}
+            >
               <Header account={account} />
               {account.workspace.mode === "sandbox" && (
                 <>

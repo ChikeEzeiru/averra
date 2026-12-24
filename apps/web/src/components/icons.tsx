@@ -33,6 +33,7 @@ const withDefaults = (Icon: AppIcon, name: string): AppIcon => {
 export const AlertCircleIcon = withDefaults(Blohon.AlertCircleIcon, "AlertCircleIcon");
 export const BriefcaseIcon = withDefaults(Blohon.BriefcaseIcon, "BriefcaseIcon");
 export const CheckIcon = withDefaults(Blohon.CheckIcon, "CheckIcon");
+export const LoaderIcon = withDefaults(Blohon.LoaderIcon, "LoaderIcon");
 export const ChevronDownIcon = withDefaults(Blohon.ChevronDownIcon, "ChevronDownIcon");
 export const ClockIcon = withDefaults(Blohon.ClockIcon, "ClockIcon");
 export const GlobeIcon = withDefaults(Blohon.GlobeIcon, "GlobeIcon");

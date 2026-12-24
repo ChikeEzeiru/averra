@@ -1,26 +1,38 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import { KeyIcon } from "@/components/icons";
+import { CheckIcon, LoaderIcon } from "@/components/icons";
 import { apiPost } from "@/lib/api";
-import { AuthField, FormError, primaryButton, textButton } from "./auth-ui";
-import { useValidatedFields } from "./use-validated-fields";
+import { useEnterApp } from "./auth-shell";
+import { CODE_LENGTH, CodeInput } from "./code-input";
+import { FormError, primaryButton, textButton } from "./auth-ui";
 import { validateCode } from "./validation";
+import { cx } from "@/utils/cx";
 
 const RESEND_WAIT = 30; // seconds between "Resend code" presses
+/** How long "Workspace created" shows before the app opens. */
+const CREATED_HOLD_MS = 900;
 
-/** "Check your inbox": the 6-digit code from the verification email. Success signs the person in. */
+type Status = "idle" | "verifying" | "created";
+
+/**
+ * Step 2, "Verify your email" (Figma 261:15635): the 6-digit code from the verification email.
+ * The code is checked as soon as the sixth digit is in (or on Continue). The button shows
+ * "Verifying email…", then "Workspace created" with a check, then the dashboard opens with the hand-off animation.
+ * A wrong code turns the boxes red and shakes them.
+ */
 export const VerifyEmailForm = ({ email }: { email: string }) => {
-    const router = useRouter();
-    const { values, field, validateAll, showError } = useValidatedFields({ code: validateCode });
-    const [pending, setPending] = useState(false);
+    const enterApp = useEnterApp();
+    const [code, setCode] = useState("");
+    const [status, setStatus] = useState<Status>("idle");
+    const [error, setError] = useState<string | null>(null);
+    const [shakeKey, setShakeKey] = useState(0);
     const [formError, setFormError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
     const [wait, setWait] = useState(RESEND_WAIT); // a code was just sent
+    const input = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         if (wait <= 0) return;
@@ -28,20 +40,40 @@ export const VerifyEmailForm = ({ email }: { email: string }) => {
         return () => clearTimeout(timer);
     }, [wait]);
 
-    const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    const fail = (message: string) => {
+        setError(message);
+        setShakeKey((key) => key + 1);
+        input.current?.focus();
+        input.current?.select();
+    };
+
+    const verify = async (value: string) => {
+        if (status !== "idle") return;
         setFormError(null);
-        if (pending || !validateAll()) return;
-        setPending(true);
-        const result = await apiPost("/api/verify-email", { email, code: values.code });
+        const problem = validateCode(value);
+        if (problem) return fail(problem);
+        setStatus("verifying");
+        const result = await apiPost("/api/verify-email", { email, code: value });
         if (result.ok) {
-            router.replace("/");
-            router.refresh();
+            setStatus("created");
+            // Only sign-up leaves an email unconfirmed: this is a new workspace's admin, who lands on the dashboard
+            setTimeout(() => enterApp("/"), CREATED_HOLD_MS);
             return;
         }
-        setPending(false);
-        if (result.error.field === "code") showError("code", result.error.message);
+        setStatus("idle");
+        if (result.error.field === "code") fail(result.error.message);
         else setFormError(result.error.message);
+    };
+
+    const onChange = (value: string) => {
+        setCode(value);
+        if (error) setError(null);
+        if (value.length === CODE_LENGTH && code.length < CODE_LENGTH) void verify(value);
+    };
+
+    const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        void verify(code);
     };
 
     const resend = async () => {
@@ -49,50 +81,47 @@ export const VerifyEmailForm = ({ email }: { email: string }) => {
         setNotice(null);
         setWait(RESEND_WAIT);
         const result = await apiPost("/api/resend-code", { email });
-        if (result.ok) setNotice(`We've sent a new code to ${email}.`);
+        if (result.ok) setNotice("We’ve sent a new code.");
         else setFormError(result.error.message);
     };
 
-    const codeField = field("code");
-
     return (
-        <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-10">
-            <div className="flex flex-col gap-3">
-                <AuthField
-                    label="Verification code"
-                    name="code"
-                    placeholder="6-digit code"
-                    icon={KeyIcon}
-                    isRequired
-                    autoFocus
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={7}
-                    {...codeField}
-                    // Keep digits only (and a space, for codes pasted as "123 456")
-                    onChange={(value) => codeField.onChange(value.replace(/[^\d ]/g, ""))}
+        <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-16">
+            <div className="flex flex-col gap-1">
+                <CodeInput
+                    label="Secure code"
+                    value={code}
+                    onChange={onChange}
+                    error={error}
+                    shakeKey={shakeKey}
+                    disabled={status !== "idle"}
+                    inputRef={input}
                 />
-                <p className="text-sm text-neutral-600" aria-live="polite">
-                    {notice ?? "Didn't get it? Check your spam folder, or "}
-                    {!notice && (
-                        <button type="button" onClick={resend} disabled={wait > 0} className={textButton}>
-                            {wait > 0 ? `resend in ${wait}s` : "resend the code"}
-                        </button>
-                    )}
+                <p className="text-xs text-neutral-600" aria-live="polite">
+                    {notice ? `${notice} ` : <>Haven&rsquo;t received a code? </>}
+                    <button type="button" onClick={resend} disabled={wait > 0} className={cx(textButton, "text-xs font-bold text-neutral-700")}>
+                        {wait > 0 ? `Resend code in ${wait}s` : "Resend code"}
+                    </button>
                 </p>
             </div>
 
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-3">
                 <FormError message={formError} />
-                <AriaButton type="submit" isPending={pending} className={primaryButton}>
-                    {pending ? "Checking…" : "Verify email"}
+                <AriaButton type="submit" isDisabled={status !== "idle"} className={cx(primaryButton, "disabled:cursor-default disabled:opacity-100")}>
+                    {status === "verifying" ? (
+                        <>
+                            <LoaderIcon size={16} className="animate-spin motion-reduce:animate-none" aria-hidden />
+                            Verifying email…
+                        </>
+                    ) : status === "created" ? (
+                        <span className="flex animate-in items-center gap-1 duration-200 fade-in motion-reduce:animate-none">
+                            <CheckIcon size={16} aria-hidden />
+                            Workspace created
+                        </span>
+                    ) : (
+                        "Continue"
+                    )}
                 </AriaButton>
-                <p className="text-center text-sm text-neutral-600">
-                    Wrong email?{" "}
-                    <Link href="/signup" className="font-medium text-neutral-900 underline-offset-2 hover:underline">
-                        Start again
-                    </Link>
-                </p>
             </div>
         </form>
     );

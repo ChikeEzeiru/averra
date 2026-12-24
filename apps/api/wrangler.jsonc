@@ -16,6 +16,9 @@
     // Where people reach the app; /api/* there is proxied to this Worker, so auth cookies are first-party.
     "BETTER_AUTH_URL": "http://localhost:3000"
   },
+  // Sign-up attempts per client IP. It tells people when an email is already registered, so this
+  // keeps the form from being used to check long lists of emails.
+  "ratelimits": [{ "name": "SIGNUP_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
   "observability": { "enabled": true }
   // Secrets (DATABASE_URL, BETTER_AUTH_SECRET, RESEND_API_KEY) go in .dev.vars locally and
   // `wrangler secret put <NAME>` for production. See .dev.vars.example.

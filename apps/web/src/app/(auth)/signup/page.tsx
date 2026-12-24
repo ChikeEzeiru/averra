@@ -15,8 +15,8 @@ export default async function SignUpPage() {
             <div className="flex flex-col gap-8">
                 <AuthIntro title="Create a workspace">
                     <p>
-                        Averra gives field sales teams one place to plan routes, record visits and orders, and see how every rep&rsquo;s day is going. Set up
-                        your company&rsquo;s workspace to get started.
+                        Averra is the foremost field-force automation tool for companies serious about improving sales and related operations. Create your
+                        company&rsquo;s Averra workspace.
                     </p>
                     <p>You can configure your distribution network, products &amp; teams after signing up.</p>
                 </AuthIntro>

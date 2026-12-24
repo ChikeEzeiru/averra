@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/application/app-shell/app-shell";
 import { platformFromHeaders } from "@/components/application/app-shell/platform";
 import { LAST_ITEMS_COOKIE, parseLastItems, parseSidebarChoice, SIDEBAR_COOKIE } from "@/components/application/app-shell/sidebar-cookie";
+import { ARRIVE_COOKIE } from "@/components/application/auth/arrival";
 import { getAccount } from "@/lib/session";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -21,7 +22,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     const head = await headers();
     const initialPlatform = platformFromHeaders(head.get("sec-ch-ua-platform"), head.get("user-agent"));
     return (
-        <AppShell account={account} initialCollapsed={initialCollapsed} initialLastItems={initialLastItems} initialPlatform={initialPlatform}>
+        <AppShell
+            account={account}
+            initialCollapsed={initialCollapsed}
+            initialLastItems={initialLastItems}
+            initialPlatform={initialPlatform}
+            arriving={jar.has(ARRIVE_COOKIE)}
+        >
             {children}
         </AppShell>
     );

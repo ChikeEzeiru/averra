@@ -34,8 +34,8 @@ type AuthFieldProps = Omit<AriaTextFieldProps, "children"> & {
     icon: AppIcon;
     /** Optional element inside the input on the right (e.g. a submit button). */
     trailing?: ReactNode;
-    /** Error shown under the input (red border + message). Null or omitted means valid. */
-    error?: string | null;
+    /** Error shown under the input (red border + message); can hold a link. Null or omitted means valid. */
+    error?: ReactNode;
     /** Short guidance shown at the right of the label row while the input is focused. */
     hint?: string;
     inputRef?: Ref<HTMLInputElement>;
@@ -79,7 +79,7 @@ export const AuthField = ({ label, placeholder, icon: Icon, trailing, className,
 /** Heading + supporting copy at the top of each auth form. */
 export const AuthIntro = ({ title, children }: { title: string; children: ReactNode }) => (
     <div className="flex flex-col gap-3">
-        <h1 className="text-lg/[26px] font-semibold tracking-[-0.32px] text-neutral-950">{title}</h1>
+        <h1 className="text-lg/[26px] font-semibold tracking-[-0.32px] text-black">{title}</h1>
         <div className="flex flex-col gap-5 text-sm text-neutral-700">{children}</div>
     </div>
 );

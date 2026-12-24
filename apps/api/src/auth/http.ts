@@ -2,7 +2,12 @@ import type { Context } from "hono";
 import type { AuthEnv } from "./auth";
 
 /** Bindings the account routes use. */
-export type AccountEnv = { Bindings: AuthEnv & { PERSONAL_EMAIL_ALLOWLIST?: string } };
+export type AccountEnv = { Bindings: AuthEnv & { PERSONAL_EMAIL_ALLOWLIST?: string; SIGNUP_LIMITER?: RateLimit } };
+
+/** The caller's IP, for rate limits. Cloudflare sets cf-connecting-ip; behind the web app's proxy it's x-forwarded-for. */
+export function clientIp(headers: Headers) {
+    return headers.get("cf-connecting-ip") ?? headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+}
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

@@ -16,6 +16,9 @@ export function useValidatedFields<K extends string>(rules: Record<K, Rule>, ini
     const [values, setValues] = useState(() => Object.fromEntries(keys.map((k) => [k, initial[k] ?? ""])) as Record<K, string>);
     const [errors, setErrors] = useState(() => Object.fromEntries(keys.map((k) => [k, null])) as Record<K, string | null>);
     const inputs = useRef({} as Record<K, HTMLInputElement | null>);
+    // Fields showing an error from the server: leaving the field mustn't clear it (the value can pass the local
+    // check, e.g. an already-registered email), and it may hold a link the person is about to click.
+    const fromServer = useRef(new Set<K>());
 
     const setError = (key: K, error: string | null) => setErrors((prev) => (prev[key] === error ? prev : { ...prev, [key]: error }));
 
@@ -28,18 +31,20 @@ export function useValidatedFields<K extends string>(rules: Record<K, Rule>, ini
         onChange: (value: string) => {
             setValues((prev) => ({ ...prev, [key]: value }));
             const current = errors[key];
+            if (fromServer.current.delete(key)) return setError(key, null);
             if (!current) return;
             // Clear once fixed; a "you've not entered…" message clears as soon as anything is typed.
             if (rules[key](value) === null || (isRequiredMessage(current) && value.trim())) setError(key, null);
         },
         onBlur: () => {
-            if (values[key].trim()) setError(key, rules[key](values[key]));
+            if (values[key].trim() && !fromServer.current.has(key)) setError(key, rules[key](values[key]));
         },
     });
 
     /** Checks every field; returns true when all are valid, otherwise focuses the first invalid one. */
     const validateAll = () => {
         const next = Object.fromEntries(keys.map((k) => [k, rules[k](values[k])])) as Record<K, string | null>;
+        fromServer.current.clear();
         setErrors(next);
         const first = keys.find((k) => next[k]);
         if (first) inputs.current[first]?.focus();
@@ -48,6 +53,7 @@ export function useValidatedFields<K extends string>(rules: Record<K, Rule>, ini
 
     /** Show an error from the server under a field, and move focus there. */
     const showError = (key: K, message: string) => {
+        fromServer.current.add(key);
         setError(key, message);
         inputs.current[key]?.focus();
     };

@@ -6,7 +6,13 @@ import { LegalNote } from "@/components/application/auth/legal-note";
 import { VerifyEmailForm } from "@/components/application/auth/verify-email-form";
 
 export const metadata: Metadata = {
-    title: "Check your inbox · Averra",
+    title: "Verify your email · Averra",
+};
+
+/** "c********@mail.com": the first letter and the domain, so it's recognisable on screen without showing the whole address. */
+const maskEmail = (email: string) => {
+    const at = email.lastIndexOf("@");
+    return `${email.slice(0, 1)}********${email.slice(at)}`;
 };
 
 export default async function VerifyEmailPage({ searchParams }: PageProps<"/verify-email">) {
@@ -17,10 +23,9 @@ export default async function VerifyEmailPage({ searchParams }: PageProps<"/veri
     return (
         <>
             <div className="flex flex-col gap-8">
-                <AuthIntro title="Check your inbox">
+                <AuthIntro title="Verify your email">
                     <p>
-                        We&rsquo;ve sent a 6-digit code to <span className="font-medium text-neutral-900">{email}</span>. Enter it below to confirm it&rsquo;s
-                        your email. The code expires in 10 minutes.
+                        Kindly fill the input below with the code sent to your email <span className="font-bold text-neutral-700">{maskEmail(email)}</span>
                     </p>
                 </AuthIntro>
                 <VerifyEmailForm email={email} />

@@ -96,6 +96,9 @@ export const ROLE_LABELS: Record<Role, string> = {
     distributor: "Distributor",
 };
 
+/** Reps often have no company address, so they can be invited on a personal one. Everyone else needs a work email. */
+export const allowsPersonalEmail = (role: Role) => role === "sales_rep";
+
 /**
  * Before the Averra team approves a workspace, only its first admin and one other admin they
  * invite can use it. Everyone else is invited once the workspace is live.

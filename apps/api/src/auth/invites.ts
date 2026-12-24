@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import {
     INVITE_DAYS,
+    allowsPersonalEmail,
     isPersonalEmail,
     normalizeEmail,
     PASSWORD_MAX,
@@ -143,8 +144,9 @@ export const inviteRoutes = new Hono<AccountEnv>()
         const role = String(body.role ?? "") as Role;
         if (!name) return fail(c, 400, "name_required", "You've not entered their full name", "name");
         if (!EMAIL_PATTERN.test(email)) return fail(c, 400, "email_invalid", "Enter a valid email, like elsa@company.com", "email");
-        if (isPersonalEmail(email, c.env.PERSONAL_EMAIL_ALLOWLIST)) return fail(c, 400, "email_personal", "Use their work email, not a personal one", "email");
         if (!ROLES.includes(role)) return fail(c, 400, "role_invalid", "Choose a role", "role");
+        if (!allowsPersonalEmail(role) && isPersonalEmail(email, c.env.PERSONAL_EMAIL_ALLOWLIST))
+            return fail(c, 400, "email_personal", "Use their work email. Only sales reps can use a personal one.", "email");
 
         const db = createDb(c.env.DATABASE_URL);
         const [workspace] = await db.select().from(workspaces).where(eq(workspaces.id, me.workspaceId));

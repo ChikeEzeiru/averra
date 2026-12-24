@@ -7,13 +7,16 @@
  * the browser, so leave it unset in production.
  */
 
-import { isPersonalEmail, PASSWORD_MIN } from "@averra/api/rules";
+import { allowsPersonalEmail, isPersonalEmail, PASSWORD_MIN } from "@averra/api/rules";
+import type { Role } from "@averra/api/rules";
 
 export const MESSAGES = {
     companyRequired: "You've not entered your company name",
     emailRequired: "You've not entered your work email",
     emailInvalid: "Enter a valid email, like elsa@company.com",
     emailPersonal: "Use your work email, not a personal one",
+    inviteEmailRequired: "You've not entered their email",
+    inviteEmailPersonal: "Use their work email. Only sales reps can use a personal one.",
     nameRequired: "You've not entered your full name",
     passwordRequired: "You've not created a password",
     passwordShort: `Use at least ${PASSWORD_MIN} characters`,
@@ -60,6 +63,15 @@ export const validateWorkEmail = (value: string) => {
     return null;
 };
 
+/** The email of someone being invited, whose role decides whether a personal address is fine. */
+export const validateInviteEmail = (value: string, role: Role) => {
+    if (!value.trim()) return MESSAGES.inviteEmailRequired;
+    const base = validateEmail(value);
+    if (base) return base;
+    if (!allowsPersonalEmail(role) && isPersonalEmail(value, ALLOWLIST)) return MESSAGES.inviteEmailPersonal;
+    return null;
+};
+
 export const validatePassword = (value: string) => {
     if (!value) return MESSAGES.passwordRequired;
     if (value.length < PASSWORD_MIN) return MESSAGES.passwordShort;
@@ -70,6 +82,7 @@ export const validatePassword = (value: string) => {
 const REQUIRED_MESSAGES = new Set<string>([
     MESSAGES.companyRequired,
     MESSAGES.emailRequired,
+    MESSAGES.inviteEmailRequired,
     MESSAGES.nameRequired,
     MESSAGES.passwordRequired,
     MESSAGES.identifierRequired,

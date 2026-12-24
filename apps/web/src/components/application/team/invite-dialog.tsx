@@ -3,13 +3,13 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Button as AriaButton, Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
-import { ROLE_LABELS } from "@averra/api/rules";
+import { allowsPersonalEmail, ROLE_LABELS } from "@averra/api/rules";
 import type { Role } from "@averra/api/rules";
 import { CloseIcon, MailIcon, UserIcon } from "@/components/icons";
 import { AuthField, FormError } from "@/components/application/auth/auth-ui";
 import { appGhostButton, appPrimaryButton } from "@/components/application/buttons";
 import { useValidatedFields } from "@/components/application/auth/use-validated-fields";
-import { validateName, validateWorkEmail } from "@/components/application/auth/validation";
+import { MESSAGES, validateInviteEmail, validateName } from "@/components/application/auth/validation";
 import { apiPost } from "@/lib/api";
 import { cx } from "@/utils/cx";
 
@@ -22,7 +22,7 @@ type Props = {
     onInvited: (email: string) => void;
 };
 
-/** Name, work email and role. Sends the invite email; the person picks their own username and password. */
+/** Name, email (a work one, except for sales reps) and role. Sends the invite email; the person picks their own username and password. */
 export const InviteDialog = ({ isOpen, onOpenChange, roles, sandbox, onInvited }: Props) => (
     <ModalOverlay
         isOpen={isOpen}
@@ -45,10 +45,20 @@ export const InviteDialog = ({ isOpen, onOpenChange, roles, sandbox, onInvited }
 );
 
 const InviteForm = ({ roles, sandbox, close, onInvited }: { roles: Role[]; sandbox: boolean; close: () => void; onInvited: (email: string) => void }) => {
-    const { values, field, validateAll, showError } = useValidatedFields({ name: validateName, email: validateWorkEmail });
     const [role, setRole] = useState<Role>(roles[0] ?? "admin");
+    const { values, field, validateAll, showError, setError } = useValidatedFields({
+        name: validateName,
+        email: (value: string) => validateInviteEmail(value, role),
+    });
     const [pending, setPending] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
+    const emailField = field("email");
+
+    /** The role comes after the email, so picking Sales rep clears a "personal email" error already showing. */
+    const chooseRole = (next: Role) => {
+        setRole(next);
+        if (allowsPersonalEmail(next) && emailField.error === MESSAGES.inviteEmailPersonal) setError("email", null);
+    };
 
     const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -101,14 +111,14 @@ const InviteForm = ({ roles, sandbox, close, onInvited }: { roles: Role[]; sandb
                     {...field("name")}
                 />
                 <AuthField
-                    label="Work email"
+                    label={allowsPersonalEmail(role) ? "Email" : "Work email"}
                     name="email"
                     type="email"
                     placeholder="e.g. tunde@company.com"
                     icon={MailIcon}
                     isRequired
                     autoComplete="off"
-                    {...field("email")}
+                    {...emailField}
                 />
                 <fieldset className="flex flex-col gap-1">
                     <legend className="mb-1 text-xs text-neutral-800">Role</legend>
@@ -129,7 +139,7 @@ const InviteForm = ({ roles, sandbox, close, onInvited }: { roles: Role[]; sandb
                                             : "bg-white text-neutral-800 ring-neutral-200 hover:bg-neutral-50",
                                     )}
                                 >
-                                    <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="sr-only" />
+                                    <input type="radio" name="role" value={r} checked={role === r} onChange={() => chooseRole(r)} className="sr-only" />
                                     {ROLE_LABELS[r]}
                                 </label>
                             ))}

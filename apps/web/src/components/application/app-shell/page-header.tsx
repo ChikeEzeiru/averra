@@ -49,7 +49,7 @@ const Chevron = () => (
 export const HeaderBreadcrumbs = () => {
     const pathname = usePathname();
     const { page } = useContext(PageCrumbsContext);
-    const { landingFor } = useSidebar();
+    const { landingFor, sections } = useSidebar();
     const [expanded, setExpanded] = useState(false);
     // Collapse again on the next page
     const [expandedFor, setExpandedFor] = useState(pathname);
@@ -60,7 +60,7 @@ export const HeaderBreadcrumbs = () => {
 
     const railModule = moduleForPath(pathname);
     if (!railModule) return null;
-    const section = sectionByHref(railModule.href);
+    const section = sectionByHref(railModule.href, sections);
     // A module with a drawer opens its last-visited (or first) item, like its rail tab.
     const moduleHref = section ? landingFor(railModule.href) : railModule.href;
     const drawerItem = section?.items.find((item) => item.href === pathname || item.slugPath === pathname) ?? null;

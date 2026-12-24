@@ -28,9 +28,9 @@ export function forwardHeaders(from: Headers) {
     return headers;
 }
 
-/** Pass Better Auth's cookies on but not its body, which repeats the session token outside the httpOnly cookie. */
-export function cookiesOnly(response: Response) {
+/** Pass Better Auth's cookies on (with `body` as the answer) but not its own body, which repeats the session token outside the httpOnly cookie. */
+export function cookiesOnly(response: Response, body: Record<string, unknown> = { ok: true }) {
     const headers = new Headers({ "content-type": "application/json" });
     for (const cookie of response.headers.getSetCookie()) headers.append("set-cookie", cookie);
-    return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+    return new Response(JSON.stringify(body), { status: 200, headers });
 }

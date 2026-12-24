@@ -1,4 +1,4 @@
-import { accessEvents, accessRequests, and, createDb, desc, eq, gt, inArray, or, sql, users, workspaces } from "@averra/db";
+import { accessEvents, accessRequests, and, createDb, desc, eq, gt, inArray, or, sessions, sql, users, workspaceActivity, workspaces } from "@averra/db";
 import type { AccessEventKind, AccessStatus, Db } from "@averra/db";
 import { Hono } from "hono";
 import type { Context } from "hono";
@@ -22,15 +22,21 @@ const CHECKLIST_KEYS: readonly string[] = REVIEW_CHECKLIST.map((item) => item.ke
 const MESSAGE_MAX = 2000;
 const NOTES_MAX = 5000;
 
-/** The signed-in person with their workspace, or null. */
-async function signedIn(c: Context<AccountEnv>) {
+/** The signed-in person with their workspace, or null. Averra staff only count once they've passed two-step sign-in. */
+export async function signedIn(c: Context<AccountEnv>) {
     const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
     if (!session) return null;
     const db = createDb(c.env.DATABASE_URL);
-    const [workspace] = await db.select().from(workspaces).where(eq(workspaces.id, session.user.workspaceId as string));
-    if (!workspace) return null;
-    const { id, name, email, role } = session.user;
-    return { db, user: { id, name, email, role: role as string }, workspace };
+    const [found] = await db
+        .select({ workspace: workspaces, secondStepAt: sessions.secondStepAt })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .innerJoin(workspaces, eq(workspaces.id, users.workspaceId))
+        .where(eq(sessions.id, session.session.id));
+    if (!found || (found.workspace.internal && !found.secondStepAt)) return null;
+    const { workspace } = found;
+    const { id, name, email, username, role } = session.user;
+    return { db, user: { id, name, email, username: username as string, role: role as string }, workspace };
 }
 
 /** The signed-in Averra staff member, or an error response to return. */
@@ -46,8 +52,8 @@ const appLink = (c: Context<AccountEnv>, path: string) => new URL(path, c.env.BE
 const logEvent = (db: Db, requestId: string, kind: AccessEventKind, actorId: string, message: string | null = null) =>
     db.insert(accessEvents).values({ requestId, kind, actorId, message });
 
-/** Admins of a workspace: who hears about a decision. */
-async function workspaceAdmins(db: Db, workspaceId: string) {
+/** Admins of a workspace: who hears about decisions and access. */
+export async function workspaceAdmins(db: Db, workspaceId: string) {
     return db
         .select({ email: users.email })
         .from(users)
@@ -331,7 +337,7 @@ export const accessRoutes = new Hono<AccountEnv>()
         return c.json({ ok: true, status });
     })
 
-    /** Everything that's happened to requests, newest first: who did what, when. */
+    /** Everything staff and companies have done, newest first: request decisions, and two-step resets on the team. */
     .get("/api/staff/activity", async (c) => {
         const result = await staffOnly(c);
         if ("error" in result) return result.error;
@@ -351,5 +357,15 @@ export const accessRoutes = new Hono<AccountEnv>()
             .leftJoin(users, eq(users.id, accessEvents.actorId))
             .orderBy(desc(accessEvents.createdAt))
             .limit(200);
-        return c.json({ events: events.map(({ number, ...event }) => ({ ...event, reference: requestReference(number) })) });
+        const resets = await result.me.db
+            .select({ id: workspaceActivity.id, createdAt: workspaceActivity.createdAt, actor: workspaceActivity.actorName, person: workspaceActivity.detail })
+            .from(workspaceActivity)
+            .where(and(eq(workspaceActivity.workspaceId, result.me.workspace.id), eq(workspaceActivity.action, "two_step_reset")))
+            .orderBy(desc(workspaceActivity.createdAt))
+            .limit(200);
+        const all = [
+            ...events.map(({ number, ...event }) => ({ ...event, reference: requestReference(number) })),
+            ...resets.map((reset) => ({ ...reset, kind: "two_step_reset" as const })),
+        ];
+        return c.json({ events: all.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 200) });
     });

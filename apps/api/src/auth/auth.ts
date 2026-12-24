@@ -1,8 +1,9 @@
-import { accounts, createDb, sessions, users, verifications } from "@averra/db";
+import { accounts, createDb, sessions, twoFactors, users, verifications } from "@averra/db";
 import type { UserRole } from "@averra/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { emailOTP } from "better-auth/plugins/email-otp";
+import { twoFactor } from "better-auth/plugins/two-factor";
 import { PASSWORD_MAX, PASSWORD_MIN } from "../rules";
 import { passwordResetCodeEmail, sendEmail, verificationCodeEmail } from "./email";
 import type { MailEnv } from "./email";
@@ -15,6 +16,14 @@ export type AuthEnv = MailEnv & {
     BETTER_AUTH_URL: string;
     CORS_ORIGINS: string;
 };
+
+/** Ten codes like "K7QMX-2BTRA": capitals and digits, without I, O, 0 and 1, which are easy to misread. */
+const BACKUP_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const newBackupCodes = () =>
+    Array.from({ length: 10 }, () => {
+        const code = [...crypto.getRandomValues(new Uint8Array(10))].map((byte) => BACKUP_ALPHABET[byte % 32]).join("");
+        return `${code.slice(0, 5)}-${code.slice(5)}`;
+    });
 
 /** Workspace details for the account being created. Only our own sign-up and invite routes pass these. */
 export type NewMember = { workspaceId: string; username: string; role: UserRole };
@@ -35,7 +44,7 @@ export function createAuth(env: AuthEnv, newMember?: NewMember) {
         trustedOrigins: env.CORS_ORIGINS.split(",").map((o) => o.trim()),
         database: drizzleAdapter(createDb(env.DATABASE_URL), {
             provider: "pg",
-            schema: { user: users, session: sessions, account: accounts, verification: verifications },
+            schema: { user: users, session: sessions, account: accounts, verification: verifications, twoFactor: twoFactors },
             // Neon's HTTP driver can't hold a transaction open across calls
             transaction: false,
         }),
@@ -78,6 +87,8 @@ export function createAuth(env: AuthEnv, newMember?: NewMember) {
             cookiePrefix: "averra",
         },
         plugins: [
+            // The Averra team's second step (see two-step.ts). Defaults: 5 tries per sign-in, 15-minute lock after 10 wrong codes.
+            twoFactor({ issuer: "Averra", backupCodeOptions: { customBackupCodesGenerate: newBackupCodes } }),
             emailOTP({
                 otpLength: 6,
                 expiresIn: 60 * 10,

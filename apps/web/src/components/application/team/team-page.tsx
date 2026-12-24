@@ -10,7 +10,8 @@ import { appPrimaryButton } from "@/components/application/buttons";
 import { apiPost } from "@/lib/api";
 import { cx } from "@/utils/cx";
 import { InviteDialog } from "./invite-dialog";
-import type { Team } from "./types";
+import { ResetTwoStepDialog } from "./reset-two-step-dialog";
+import type { Team, TeamMember } from "./types";
 
 const daysFrom = (iso: string) => Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
@@ -28,12 +29,16 @@ const Pill = ({ tone, children }: { tone: "neutral" | "warning" | "success"; chi
     </span>
 );
 
-/** Setup › Users: the workspace's people and pending invites. Admins can invite, resend and cancel. */
-export const TeamPage = () => {
+/**
+ * Setup › Users: the workspace's people and pending invites. Admins can invite, resend and cancel.
+ * Also the Averra team's own page (/staff/team), which adds two-step sign-in and its reset.
+ */
+export const TeamPage = ({ title = "Users" }: { title?: string }) => {
     const [team, setTeam] = useState<Team | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [inviteOpen, setInviteOpen] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
+    const [resetting, setResetting] = useState<TeamMember | null>(null);
     const [busy, setBusy] = useState<string | null>(null);
 
     const load = useCallback(async () => {
@@ -57,6 +62,9 @@ export const TeamPage = () => {
         await load();
     };
 
+    /** Set for the Averra team only. */
+    const showsTwoStep = team?.members.some((m) => m.twoStep !== null);
+
     const inviteButton = team?.me.isAdmin && (
         <AriaButton onPress={() => setInviteOpen(true)} isDisabled={!team.canInvite} className={appPrimaryButton}>
             <PlusIcon size={14} weight={1.5} />
@@ -66,12 +74,12 @@ export const TeamPage = () => {
 
     return (
         <>
-            <PageHeader title="Users" actions={inviteButton} />
+            <PageHeader title={title} actions={inviteButton} />
             <div className="flex flex-col gap-4 px-8 pt-4 pb-8">
                 {team?.sandbox && (
                     <p className="text-sm text-neutral-600">
-                        Until Averra approves your workspace, it can have two admins: you and one person you invite. Managers, sales reps and distributors can
-                        be invited once it&rsquo;s live.
+                        Until Averra approves your workspace, it can have two admins: you and one person you invite.{" "}
+                        {team.distributorsEnabled ? "Managers, sales reps and distributors" : "Managers and sales reps"} can be invited once it&rsquo;s live.
                     </p>
                 )}
                 <p role="status" aria-live="polite" className={cx("text-sm text-neutral-900", !notice && "sr-only")}>
@@ -87,6 +95,7 @@ export const TeamPage = () => {
                                 <th className="py-2 pr-4 font-normal">Email</th>
                                 <th className="py-2 pr-4 font-normal">Role</th>
                                 <th className="py-2 pr-4 font-normal">Status</th>
+                                {showsTwoStep && <th className="py-2 pr-4 font-normal">Two-step sign-in</th>}
                                 <th className="py-2 font-normal">
                                     <span className="sr-only">Actions</span>
                                 </th>
@@ -107,7 +116,24 @@ export const TeamPage = () => {
                                     <td className="py-3 pr-4">
                                         <Pill tone="success">Active</Pill>
                                     </td>
-                                    <td />
+                                    {showsTwoStep && (
+                                        <td className="py-3 pr-4">{m.twoStep ? <Pill tone="success">On</Pill> : <Pill tone="neutral">Not set up</Pill>}</td>
+                                    )}
+                                    <td className="py-3 text-right whitespace-nowrap">
+                                        {team.me.isAdmin && m.twoStep && m.id !== team.me.id && (
+                                            <button
+                                                type="button"
+                                                aria-label={`Reset ${m.name}'s two-step sign-in`}
+                                                onClick={() => {
+                                                    setNotice(null);
+                                                    setResetting(m);
+                                                }}
+                                                className={textButton}
+                                            >
+                                                Reset two-step
+                                            </button>
+                                        )}
+                                    </td>
                                 </tr>
                             ))}
                             {team.invites.map((i) => (
@@ -125,6 +151,7 @@ export const TeamPage = () => {
                                             </span>
                                         )}
                                     </td>
+                                    {showsTwoStep && <td />}
                                     <td className="py-3 text-right whitespace-nowrap">
                                         {team.me.isAdmin && (
                                             <span className="inline-flex gap-4">
@@ -154,6 +181,14 @@ export const TeamPage = () => {
                 )}
             </div>
 
+            <ResetTwoStepDialog
+                member={resetting}
+                onClose={() => setResetting(null)}
+                onReset={(member) => {
+                    setNotice(`${member.name}'s two-step sign-in was reset. They'll set it up again when they next log in.`);
+                    void load();
+                }}
+            />
             {team && (
                 <InviteDialog
                     isOpen={inviteOpen}

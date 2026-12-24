@@ -39,6 +39,7 @@ export const AppShell = ({
       initialCollapsed={initialCollapsed}
       initialLastItems={initialLastItems}
       userId={account.user.id}
+      distributorsEnabled={account.workspace.distributorsEnabled}
     >
       <PageCrumbsProvider>
         <div

@@ -130,17 +130,32 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
     ]),
 ];
 
+/** Items that only make sense for a company that sells through distributors. */
+const DISTRIBUTOR_ITEMS = new Set(["/customers/distributor-directory", "/payments/distributor-payments"]);
+/** What an item is called without distributors. Its address stays the same. */
+const DIRECT_LABELS: Record<string, string> = { "/payments/manufacturer-receivables": "Receivables" };
+
+/** The sections for a company that only sells straight to outlets. */
+const DIRECT_SECTIONS: SidebarSection[] = SIDEBAR_SECTIONS.map((s) => ({
+    ...s,
+    items: s.items.filter((i) => !DISTRIBUTOR_ITEMS.has(i.slugPath)).map((i) => ({ ...i, label: DIRECT_LABELS[i.slugPath] ?? i.label })),
+}));
+
+/** The sections a workspace sees. Always one of two fixed lists, so a section can be compared with ===. */
+export const sectionsFor = (distributorsEnabled: boolean) => (distributorsEnabled ? SIDEBAR_SECTIONS : DIRECT_SECTIONS);
+
 /** "/" matches only the home page; every other route matches itself and anything under it. */
 export const matchesRoute = (href: string, pathname: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
-export const sectionByHref = (href: string) => SIDEBAR_SECTIONS.find((s) => s.href === href) ?? null;
+export const sectionByHref = (href: string, sections = SIDEBAR_SECTIONS) => sections.find((s) => s.href === href) ?? null;
 
 /** The section a page belongs to: its tab route, or any of its item routes. */
-export const sectionForPath = (pathname: string) => SIDEBAR_SECTIONS.find((s) => matchesRoute(s.href, pathname) || matchesRoute(s.base, pathname)) ?? null;
+export const sectionForPath = (pathname: string, sections = SIDEBAR_SECTIONS) =>
+    sections.find((s) => matchesRoute(s.href, pathname) || matchesRoute(s.base, pathname)) ?? null;
 
 /** Looks up an item page from its URL segments, for the [item] routes. */
-export const findItem = (base: string, itemSlug: string) => {
-    const s = SIDEBAR_SECTIONS.find((x) => x.base === base);
+export const findItem = (base: string, itemSlug: string, sections = SIDEBAR_SECTIONS) => {
+    const s = sections.find((x) => x.base === base);
     const item = s?.items.find((i) => i.slugPath === `${base}/${itemSlug}`);
     return s && item ? { section: s, item } : null;
 };

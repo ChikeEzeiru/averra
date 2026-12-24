@@ -16,6 +16,8 @@ export type Account = {
         internal: boolean;
         /** Background of the header badge: stored on the workspace, the same for every member. */
         badgeColour: string;
+        /** Whether the company sells through distributors; off hides distributor pages and the Distributor role. */
+        distributorsEnabled: boolean;
         /** Where the request for full access stands; null until the admin sends one. */
         access: "submitted" | "needs_info" | "approved" | "rejected" | null;
     };

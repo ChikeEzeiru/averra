@@ -89,6 +89,9 @@ export const normalizeSlug = (slug: string) => slug.trim().toLowerCase();
 export const ROLES = ["admin", "manager", "sales_rep", "distributor"] as const;
 export type Role = (typeof ROLES)[number];
 
+/** The roles a workspace can give: Distributor only when it sells through distributors. */
+export const rolesFor = (distributorsEnabled: boolean): readonly Role[] => (distributorsEnabled ? ROLES : ROLES.filter((role) => role !== "distributor"));
+
 export const ROLE_LABELS: Record<Role, string> = {
     admin: "Admin",
     manager: "Manager",
@@ -105,6 +108,9 @@ export const allowsPersonalEmail = (role: Role) => role === "sales_rep";
  */
 export const SANDBOX_MEMBER_LIMIT = 2;
 export const SANDBOX_ROLES: readonly Role[] = ["admin"];
+
+/** Roles on Averra's own team. Only admins can invite people, help companies with setup or reset a teammate's two-step sign-in. */
+export const STAFF_ROLES: readonly Role[] = ["admin", "manager"];
 
 /** How long an invite link works. */
 export const INVITE_DAYS = 7;

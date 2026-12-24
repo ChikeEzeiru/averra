@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { LAST_ITEMS_COOKIE, type LastItems, sectionLanding, serializeLastItems, serializeSidebarChoice, SIDEBAR_COOKIE } from "./sidebar-cookie";
-import { isItemOf, sectionForPath } from "./sidebar-sections";
+import { isItemOf, sectionForPath, sectionsFor } from "./sidebar-sections";
+import type { SidebarSection } from "./sidebar-sections";
 import { useShortcut } from "./shortcuts";
 
 /** With no saved choice, windows narrower than this start collapsed. */
@@ -15,6 +16,8 @@ const PREVIEW_OPEN_DELAY = 120;
 const PREVIEW_CLOSE_DELAY = 200;
 
 type SidebarState = {
+    /** The sections this workspace sees (without distributor pages when it doesn't use them). */
+    sections: SidebarSection[];
     collapsed: boolean;
     setCollapsed: (collapsed: boolean) => void;
     toggle: () => void;
@@ -69,14 +72,17 @@ export const SidebarProvider = ({
     initialCollapsed,
     initialLastItems,
     userId,
+    distributorsEnabled,
     children,
 }: {
     initialCollapsed: boolean | null;
     initialLastItems: LastItems;
     /** Whose choice and history these are; saved with them so they never carry over to another person. */
     userId: string;
+    distributorsEnabled: boolean;
     children: ReactNode;
 }) => {
+    const sections = sectionsFor(distributorsEnabled);
     // The person's saved choice (null until they make one). Without one, the window width decides.
     const [choice, setChoice] = useState<boolean | null>(initialCollapsed);
     const isNarrow = useSyncExternalStore(
@@ -113,12 +119,13 @@ export const SidebarProvider = ({
     const lastItems = useSyncExternalStore(lastItemsStore.subscribe, lastItemsStore.get, lastItemsStore.get);
     const pathname = usePathname();
     useEffect(() => {
-        const section = sectionForPath(pathname);
+        const section = sectionForPath(pathname, sections);
         if (section && isItemOf(section, pathname)) lastItemsStore.remember(section.href, pathname);
-    }, [pathname, lastItemsStore]);
+    }, [pathname, lastItemsStore, sections]);
 
     const value = useMemo<SidebarState>(
         () => ({
+            sections,
             collapsed,
             setCollapsed,
             toggle,
@@ -138,9 +145,9 @@ export const SidebarProvider = ({
                 clearTimers();
                 setPreview(null);
             },
-            landingFor: (sectionHref) => sectionLanding(sectionHref, lastItems),
+            landingFor: (sectionHref) => sectionLanding(sectionHref, lastItems, sections),
         }),
-        [collapsed, setCollapsed, toggle, preview, lastItems],
+        [sections, collapsed, setCollapsed, toggle, preview, lastItems],
     );
 
     return <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>;

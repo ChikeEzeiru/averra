@@ -105,9 +105,9 @@ const EASE = "ease-[cubic-bezier(0.2,0,0,1)]";
  */
 export const ContextDrawer = () => {
     const pathname = usePathname();
-    const { collapsed, preview, keepPreview, hidePreview } = useSidebar();
-    const current = sectionForPath(pathname);
-    const previewed = collapsed && preview ? sectionByHref(preview) : null;
+    const { sections, collapsed, preview, keepPreview, hidePreview } = useSidebar();
+    const current = sectionForPath(pathname, sections);
+    const previewed = collapsed && preview ? sectionByHref(preview, sections) : null;
 
     // Keep showing the last section while a drawer animates closed, so it doesn't empty out mid-motion.
     const [lastInline, setLastInline] = useState(current);

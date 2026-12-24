@@ -130,3 +130,39 @@ export const accessRejectedEmail = (workspace: string, reference: string, messag
             ? `If you can resolve this, email ${support} with your reference number and the details that fix it.`
             : "If you can resolve this, reply to this email with your reference number and the details that fix it.",
     ]);
+
+/** To a company's admins when one of them lets the Averra team into its setup. */
+export const setupAccessStartedEmail = (workspace: string, startedBy: string, expiresAt: Date, link: string) =>
+    noticeEmail(
+        `Averra can now help set up ${workspace}`,
+        [
+            `${startedBy} gave the Averra team access to ${workspace}'s setup.`,
+            "They can see and prepare your setup data: products, prices, outlets, distributors and people. They can't see orders or payments, or manage your users.",
+            `Access ends by itself on ${expiresAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" })}. Any admin can end it sooner from Setup.`,
+        ],
+        { label: "Open setup", link },
+    );
+
+export const setupAccessEndedEmail = (workspace: string, endedBy: string) =>
+    noticeEmail(`Averra no longer has access to ${workspace}'s setup`, [
+        `${endedBy} ended the Averra team's access to ${workspace}'s setup. Nothing that was already added has been removed.`,
+    ]);
+
+/** To an Averra team member when another admin has cleared their two-step sign-in, so they can set it up again. */
+export const twoStepResetEmail = (resetBy: string, link: string) =>
+    noticeEmail(
+        "Your two-step sign-in on Averra was reset",
+        [
+            `${resetBy} reset two-step sign-in on your Averra account. Your old authenticator codes and backup codes no longer work, and you've been logged out everywhere.`,
+            "Log in with your password and you'll be asked to set it up again. Do this soon: until then, your password is all that protects your account.",
+            "If you didn't ask for this, tell another Averra admin straight away.",
+        ],
+        { label: "Log in", link },
+    );
+
+/** To an Averra team member when an authenticator app is added to their account. */
+export const twoStepOnEmail = () =>
+    noticeEmail("Two-step sign-in is on for your Averra account", [
+        "An authenticator app was just added to your Averra account. From now on you'll enter a code from it each time you log in.",
+        "If this wasn't you, someone knows your password. Tell another Averra admin straight away.",
+    ]);

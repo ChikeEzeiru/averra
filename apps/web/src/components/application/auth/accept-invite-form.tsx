@@ -72,8 +72,10 @@ export const AcceptInviteForm = ({ token, invite }: { token: string; invite: Inv
         if (pending || !validateAll()) return;
         setShowPassword(false);
         setPending(true);
-        const result = await apiPost("/api/invites/accept", { token, name: values.name, username, password: values.password });
+        const result = await apiPost<{ logIn?: string }>("/api/invites/accept", { token, name: values.name, username, password: values.password });
         if (result.ok) {
+            // The Averra team logs in next, to set up two-step sign-in
+            if (result.data.logIn) return router.replace(`/login?email=${encodeURIComponent(result.data.logIn)}`);
             router.replace("/");
             router.refresh();
             return;

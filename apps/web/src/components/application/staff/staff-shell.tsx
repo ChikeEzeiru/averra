@@ -6,17 +6,18 @@ import type { ReactNode } from "react";
 import { Link } from "react-aria-components";
 import { Tooltip } from "@/components/base/tooltip/tooltip";
 import type { AppIcon } from "@/components/icons";
-import { GridIcon, HistoryIcon } from "@/components/icons";
+import { GridIcon, HistoryIcon, UsersIcon } from "@/components/icons";
 import { AccountMenu } from "@/components/application/app-shell/account-menu";
 import type { Account } from "@/lib/session";
 import { cx } from "@/utils/cx";
 
 type StaffModule = { label: string; href: string; icon: AppIcon };
 
-/** Figma "Account Verification Portal" rail: verification dashboard (grid-01) and activity (clock-rewind). */
+/** Figma "Account Verification Portal" rail: verification dashboard (grid-01) and activity (clock-rewind). Team is our addition. */
 export const STAFF_MODULES: StaffModule[] = [
     { label: "Account verification", href: "/staff", icon: GridIcon },
     { label: "Activity", href: "/staff/activity", icon: HistoryIcon },
+    { label: "Team", href: "/staff/team", icon: UsersIcon },
 ];
 
 const isCurrent = (href: string, pathname: string) =>

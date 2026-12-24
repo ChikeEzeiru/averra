@@ -43,6 +43,34 @@
       "when": 1797633947708,
       "tag": "0005_workspace_badge_colour",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798144909585,
+      "tag": "0006_distributors_enabled",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798145576070,
+      "tag": "0007_setup_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798146069165,
+      "tag": "0008_setup_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798146364981,
+      "tag": "0009_two_step",
+      "breakpoints": true
     }
   ]
 }

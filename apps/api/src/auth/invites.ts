@@ -11,13 +11,16 @@ import {
     PASSWORD_MIN,
     ROLE_LABELS,
     ROLES,
+    rolesFor,
     SANDBOX_MEMBER_LIMIT,
     SANDBOX_ROLES,
+    STAFF_ROLES,
     USERNAME_TAKEN,
     usernameFromName,
     usernameProblem,
 } from "../rules";
 import type { Role } from "../rules";
+import { signedIn } from "./access";
 import { createAuth } from "./auth";
 import { inviteEmail, sendEmail } from "./email";
 import { cookiesOnly, EMAIL_PATTERN, fail, forwardHeaders, readBody } from "./http";
@@ -41,10 +44,10 @@ const inviteExpiry = () => new Date(Date.now() + INVITE_DAYS * 24 * 60 * 60 * 10
 
 /** The signed-in person, or null. */
 async function currentUser(c: Context<AccountEnv>) {
-    const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
-    if (!session) return null;
-    const { id, name, workspaceId, role } = session.user;
-    return { id, name, workspaceId: workspaceId as string, role: role as Role };
+    const me = await signedIn(c);
+    if (!me) return null;
+    const { id, name, role } = me.user;
+    return { id, name, workspaceId: me.workspace.id, role: role as Role };
 }
 
 /** True if someone in the workspace already uses this username (ignoring case). */
@@ -105,9 +108,9 @@ export const inviteRoutes = new Hono<AccountEnv>()
         const me = await currentUser(c);
         if (!me) return fail(c, 401, "signed_out", "You're not signed in");
         const db = createDb(c.env.DATABASE_URL);
-        const [workspace] = await db.select({ mode: workspaces.mode }).from(workspaces).where(eq(workspaces.id, me.workspaceId));
+        const [workspace] = await db.select({ mode: workspaces.mode, internal: workspaces.internal, distributorsEnabled: workspaces.distributorsEnabled }).from(workspaces).where(eq(workspaces.id, me.workspaceId));
         const members = await db
-            .select({ id: users.id, name: users.name, email: users.email, username: users.username, role: users.role, joinedAt: users.createdAt })
+            .select({ id: users.id, name: users.name, email: users.email, username: users.username, role: users.role, joinedAt: users.createdAt, twoStep: users.twoFactorEnabled })
             .from(users)
             .where(and(eq(users.workspaceId, me.workspaceId), eq(users.emailVerified, true)))
             .orderBy(asc(users.createdAt));
@@ -122,13 +125,15 @@ export const inviteRoutes = new Hono<AccountEnv>()
         const openInvites = invites.filter((i) => i.expiresAt > new Date()).length;
         const seatsLeft = sandbox ? Math.max(0, SANDBOX_MEMBER_LIMIT - members.length - openInvites) : null;
         return c.json({
-            members,
+            // Only the Averra team uses two-step sign-in
+            members: members.map(({ twoStep, ...m }) => ({ ...m, twoStep: workspace?.internal ? twoStep : null })),
             invites: invites.map((i) => ({ ...i, expired: i.expiresAt <= new Date() })),
             me: { id: me.id, isAdmin },
             sandbox,
             canInvite: isAdmin && (seatsLeft === null || seatsLeft > 0),
             seatsLeft,
-            roles: sandbox ? SANDBOX_ROLES : ROLES,
+            roles: workspace?.internal ? STAFF_ROLES : sandbox ? SANDBOX_ROLES : rolesFor(workspace?.distributorsEnabled ?? true),
+            distributorsEnabled: workspace?.distributorsEnabled ?? true,
         });
     })
 
@@ -151,6 +156,9 @@ export const inviteRoutes = new Hono<AccountEnv>()
         const db = createDb(c.env.DATABASE_URL);
         const [workspace] = await db.select().from(workspaces).where(eq(workspaces.id, me.workspaceId));
         if (!workspace) return fail(c, 404, "workspace_missing", "Workspace not found");
+        if (workspace.internal && !STAFF_ROLES.includes(role)) return fail(c, 400, "role_unavailable", "Averra team members are admins or managers", "role");
+        if (!rolesFor(workspace.distributorsEnabled).includes(role))
+            return fail(c, 400, "role_unavailable", "Turn on distributors in Workflow settings to invite one", "role");
 
         const [existingUser] = await db.select({ workspaceId: users.workspaceId }).from(users).where(eq(users.email, email));
         if (existingUser)
@@ -309,6 +317,10 @@ export const inviteRoutes = new Hono<AccountEnv>()
             if (String(error).includes("users_workspace_username_key")) return fail(c, 409, "username_taken", USERNAME_TAKEN, "username");
             throw error;
         }
+
+        // Averra staff log in themselves next, which is where two-step sign-in is set up
+        const [joined] = await db.select({ internal: workspaces.internal }).from(workspaces).where(eq(workspaces.id, found.invite.workspaceId));
+        if (joined?.internal) return c.json({ ok: true, logIn: found.invite.email });
 
         // Sign in through Better Auth so the session cookie is set the usual way.
         const signIn = await createAuth(c.env).handler(

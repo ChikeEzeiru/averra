@@ -1,4 +1,5 @@
-import { isItemOf, sectionByHref, SIDEBAR_SECTIONS } from "./sidebar-sections";
+import { isItemOf, sectionByHref } from "./sidebar-sections";
+import type { SidebarSection } from "./sidebar-sections";
 
 /*
  * Sidebar cookies. Kept in a plain module (not a "use client" one) so server code gets the real values.
@@ -53,9 +54,13 @@ export const parseLastItems = (raw: string | undefined, userId: string): LastIte
 
 export const serializeLastItems = (items: LastItems, userId: string) => encodeURIComponent(JSON.stringify({ user: userId, items }));
 
-/** Where a section's rail tab (and its bare URL) should go: the remembered item, else the first. */
-export const sectionLanding = (sectionHref: string, lastItems: LastItems) => {
-    const section = SIDEBAR_SECTIONS.find((s) => s.href === sectionHref);
+/**
+ * Where a section's rail tab (and its bare URL) should go: the remembered item, else the first.
+ * `sections` are the ones this workspace sees; an item remembered from before it was hidden is skipped.
+ */
+export const sectionLanding = (sectionHref: string, lastItems: LastItems, sections: SidebarSection[]) => {
+    const section = sectionByHref(sectionHref, sections);
     if (!section) return sectionHref;
-    return lastItems[sectionHref] ?? section.items[0].href;
+    const last = lastItems[sectionHref];
+    return last && isItemOf(section, last) ? last : section.items[0].href;
 };

@@ -56,6 +56,11 @@ export const workspaces = pgTable("workspaces", {
     badgeColour: text("badge_colour")
         .notNull()
         .default(sql.raw(`(ARRAY[${BADGE_COLOURS.map((c) => `'${c}'`).join(", ")}]::text[])[floor(random() * ${BADGE_COLOURS.length})::int + 1]`)),
+    /**
+     * Whether the company sells through distributors. Off hides distributor pages and the Distributor role.
+     * On doesn't mean every sale goes through one: a company can also sell straight to outlets.
+     */
+    distributorsEnabled: boolean("distributors_enabled").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
 });
@@ -74,6 +79,8 @@ export const users = pgTable(
         /** Work email. Unique across Averra: one person, one workspace. */
         email: text("email").notNull().unique(),
         emailVerified: boolean("email_verified").notNull().default(false),
+        /** Two-step sign-in is set up. Required for the Averra team. */
+        twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
         image: text("image"),
         workspaceId: uuid("workspace_id")
             .notNull()
@@ -98,6 +105,8 @@ export const sessions = pgTable(
         expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
         ipAddress: text("ip_address"),
         userAgent: text("user_agent"),
+        /** When this session passed two-step sign-in. Staff sessions without it count as signed out. */
+        secondStepAt: timestamp("second_step_at", { withTimezone: true }),
         createdAt: createdAt(),
         updatedAt: updatedAt(),
     },
@@ -127,7 +136,24 @@ export const accounts = pgTable(
     (t) => [index("accounts_user_id_idx").on(t.userId)],
 );
 
-/** Short-lived codes: email verification, password reset. */
+/** A person's authenticator app and backup codes (both encrypted by Better Auth), and wrong-code lockout. */
+export const twoFactors = pgTable("two_factors", {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+        .notNull()
+        .unique()
+        .references(() => users.id, { onDelete: "cascade" }),
+    secret: text("secret").notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    /** False until the first code from the app has been checked. */
+    verified: boolean("verified").notNull().default(false),
+    failedVerificationCount: integer("failed_verification_count").notNull().default(0),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+});
+
+/** Short-lived codes: email verification, password reset, the wait between password and second step. */
 export const verifications = pgTable(
     "verifications",
     {

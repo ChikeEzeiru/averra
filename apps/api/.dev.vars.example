@@ -10,6 +10,7 @@
 DATABASE_URL=postgresql://USER:PASSWORD@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require
 
 # Signs session cookies. Any long random string; a different one in production:
+# It also encrypts the Averra team's authenticator secrets: change it and staff can't pass two-step sign-in.
 #   openssl rand -base64 32                       (local: paste here)
 #   openssl rand -base64 32 | npx wrangler secret put BETTER_AUTH_SECRET   (production)
 BETTER_AUTH_SECRET=

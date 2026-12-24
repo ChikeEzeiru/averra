@@ -1,11 +1,13 @@
 "use client";
 
+import { useMemo } from "react";
 import { Autocomplete, Dialog, Header, Input, ListBox, ListBoxItem, ListBoxSection, Modal, ModalOverlay, SearchField, useFilter } from "react-aria-components";
 import type { AppIcon } from "@/components/icons";
 import { BellIcon, SearchIcon, SettingsIcon, UserCircleIcon } from "@/components/icons";
 import { cx } from "@/utils/cx";
 import { RAIL_PRIMARY, RAIL_SECONDARY } from "./rail-modules";
-import { SIDEBAR_SECTIONS } from "./sidebar-sections";
+import type { SidebarSection } from "./sidebar-sections";
+import { useSidebar } from "./sidebar-state";
 
 /**
  * Command palette (⌘K / Ctrl+K, or the header search bar). Interim design until the Figma one lands.
@@ -21,8 +23,8 @@ type PageGroup = { id: string; title: string; entries: PageEntry[] };
 
 const moduleIcon = (href: string) => [...RAIL_PRIMARY, ...RAIL_SECONDARY].find((m) => m.href === href)?.icon ?? SearchIcon;
 
-const PAGE_GROUPS: PageGroup[] = [
-    ...SIDEBAR_SECTIONS.map((section) => ({
+const pageGroups = (sections: SidebarSection[]): PageGroup[] => [
+    ...sections.map((section) => ({
         id: `group:${section.href}`,
         title: section.title,
         entries: section.items.map((item) => ({ id: `page:${item.href}`, label: item.label, href: item.href, icon: moduleIcon(section.href) })),
@@ -44,6 +46,8 @@ const Keycap = ({ children }: { children: string }) => (
 
 export const CommandPalette = ({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) => {
     const { contains } = useFilter({ sensitivity: "base" });
+    const { sections } = useSidebar();
+    const groups = useMemo(() => pageGroups(sections), [sections]);
 
     return (
         <ModalOverlay
@@ -76,7 +80,7 @@ export const CommandPalette = ({ isOpen, onOpenChange }: { isOpen: boolean; onOp
 
                         <ListBox
                             aria-label="Pages"
-                            items={PAGE_GROUPS}
+                            items={groups}
                             onAction={() => onOpenChange(false)}
                             renderEmptyState={() => <p className="px-4 py-10 text-center text-sm text-neutral-500">No pages match your search.</p>}
                             className="min-h-0 flex-1 overflow-y-auto p-2 outline-none"

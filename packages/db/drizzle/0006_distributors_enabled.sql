@@ -1,0 +1,1 @@
+ALTER TABLE "workspaces" ADD COLUMN "distributors_enabled" boolean DEFAULT true NOT NULL;

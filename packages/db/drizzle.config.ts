@@ -26,7 +26,7 @@ if (!process.env.DATABASE_URL) {
 console.log(`drizzle-kit → ${target === "production" ? "PRODUCTION (averra-prod, real data)" : "sandbox (dummy data)"}`);
 
 export default defineConfig({
-  schema: "./src/schema.ts",
+  schema: ["./src/schema.ts", "./src/setup-schema.ts", "./src/support-schema.ts"],
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: { url: process.env.DATABASE_URL },

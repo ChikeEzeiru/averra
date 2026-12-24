@@ -1,6 +1,7 @@
 import { accessRequests, and, createDb, eq, like, notExists, or, sql, users, workspaces } from "@averra/db";
 import { Hono } from "hono";
 import { isPersonalEmail, normalizeEmail, normalizeSlug, PASSWORD_MAX, PASSWORD_MIN, slugFromCompany, usernameFromName, usernameProblem } from "../rules";
+import { signedIn } from "./access";
 import { createAuth } from "./auth";
 import { alreadyRegisteredEmail, joinRequestEmail, sendEmail } from "./email";
 import { cookiesOnly, EMAIL_PATTERN, fail, forwardHeaders, readBody, clientIp } from "./http";
@@ -79,6 +80,8 @@ export const authRoutes = new Hono<AccountEnv>()
     // and every sign-in needs the password.
     .post("/api/auth/sign-up/email", (c) => c.notFound())
     .post("/api/auth/sign-in/email-otp", (c) => c.notFound())
+    // Two-step sign-in goes through /api/two-step, which decides who may set it up
+    .all("/api/auth/two-factor/*", (c) => c.notFound())
     .on(["GET", "POST"], "/api/auth/*", (c) => createAuth(c.env).handler(c.req.raw))
 
     /**
@@ -168,6 +171,8 @@ export const authRoutes = new Hono<AccountEnv>()
      * Sign in with a work email, or with a username plus the workspace handle (usernames are only
      * unique inside a workspace). Either way the password check is Better Auth's, so sessions,
      * rate limits and the unverified-email rule behave the same.
+     *
+     * `twoStep` is what Averra staff do next: enter a "code", or "setup" the first time.
      */
     .post("/api/sign-in", async (c) => {
         const body = await readBody(c);
@@ -195,7 +200,16 @@ export const authRoutes = new Hono<AccountEnv>()
             body: JSON.stringify({ email, password, rememberMe: body.remember !== false }),
         });
         const response = await createAuth(c.env).handler(request);
-        if (response.ok) return cookiesOnly(response);
+        if (response.ok) {
+            const body = await response.clone().json<{ twoFactorRedirect?: boolean; user?: { id: string } }>();
+            if (body.twoFactorRedirect) return cookiesOnly(response, { ok: true, twoStep: "code" });
+            const [staff] = await createDb(c.env.DATABASE_URL)
+                .select({ id: users.id })
+                .from(users)
+                .innerJoin(workspaces, eq(workspaces.id, users.workspaceId))
+                .where(and(eq(users.id, body.user?.id ?? ""), eq(workspaces.internal, true)));
+            return cookiesOnly(response, { ok: true, twoStep: staff ? "setup" : null });
+        }
 
         const result = await response.json<{ code?: string }>().catch(() => ({}) as { code?: string });
         if (result.code === "EMAIL_NOT_VERIFIED")
@@ -257,9 +271,9 @@ export const authRoutes = new Hono<AccountEnv>()
 
     /** The signed-in person and their workspace, or 401. */
     .get("/api/me", async (c) => {
-        const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
-        if (!session) return fail(c, 401, "signed_out", "You're not signed in");
-        const [row] = await createDb(c.env.DATABASE_URL)
+        const me = await signedIn(c);
+        if (!me) return fail(c, 401, "signed_out", "You're not signed in");
+        const [row] = await me.db
             .select({
                 id: workspaces.id,
                 name: workspaces.name,
@@ -268,12 +282,12 @@ export const authRoutes = new Hono<AccountEnv>()
                 internal: workspaces.internal,
                 // Header badge colour, fixed per workspace so every member sees the same one
                 badgeColour: workspaces.badgeColour,
+                distributorsEnabled: workspaces.distributorsEnabled,
                 // Where the request for full access stands (null: not asked yet), for the sandbox banner
                 access: accessRequests.status,
             })
             .from(workspaces)
             .leftJoin(accessRequests, eq(accessRequests.workspaceId, workspaces.id))
-            .where(eq(workspaces.id, session.user.workspaceId as string));
-        const { id, name, email, username, role } = session.user;
-        return c.json({ user: { id, name, email, username, role }, workspace: row });
+            .where(eq(workspaces.id, me.workspace.id));
+        return c.json({ user: me.user, workspace: row });
     });
